@@ -53,7 +53,12 @@ dialog{background:var(--panel);color:var(--text);width:min(360px,92vw);border:1p
 .row .remove:hover,.row .remove.confirm{color:light-dark(#b41932,#ff8795);background:#ff486622;border-color:currentColor}
 .confirm{font:bold 20px system-ui}
 @media(max-width:530px){.row{padding-right:89px}.row .actions{position:absolute;right:9px}.row button{position:static}.meta span{flex-shrink:0}.meta .tracker{flex-shrink:1;min-width:0}}
-body{width:780px;min-height:0}main{border-radius:0;width:100%}.tag{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}.meta span:not(.tracker){flex-shrink:0}.tracker{min-width:0}#list{height:310px}#empty{padding:60px 20px}#empty button{margin:16px auto}button:disabled{opacity:.5}</style>
+body{width:780px;min-height:0}main{border-radius:0;width:100%}.tag{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}.meta span:not(.tracker){flex-shrink:0}.tracker{min-width:0}#list{height:310px}#empty{padding:60px 20px}#empty button{margin:16px auto}button:disabled{opacity:.5}
+.tracker[role=button]{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.tracker[role=button]:hover,.tracker[aria-expanded=true]{color:var(--mint)}
+#trackerTip{position:fixed;z-index:20;max-width:min(360px,92vw);max-height:42vh;overflow:auto;overflow-wrap:anywhere;padding:10px 14px;background:var(--field);color:var(--text);border:1px solid var(--mint);border-radius:9px;box-shadow:0 6px 24px #0005;font-size:13px;line-height:1.6}
+#trackerTip b{color:var(--mint);display:block;font-size:12px}
+</style>
 <main>
 <header><div class="brand"><div class="logo"><span id="badge" title="Torrents actifs">…</span></div><span>Transmitter<em>+</em></span></div><button id="transmission">Transmission</button><button id="theme" class="square" title="Changer de thème" aria-label="Changer de thème"></button></header>
 <section class="stats" id="stats"></section>
@@ -64,5 +69,5 @@ body{width:780px;min-height:0}main{border-radius:0;width:100%}.tag{max-width:145
 <select id="order" aria-label="Trier par"><option>Plus récents</option><option>Ratio décroissant</option><option>Taille décroissante</option><option>Nom A à Z</option></select></form>
 <section id="list" aria-label="Torrents"></section>
 <footer><span id="count" aria-live="polite"></span><button id="reset">Réinitialiser les filtres</button><span><button id="options">Réglages</button></span></footer>
-</main>
+</main><aside id="trackerTip" hidden role="tooltip"></aside>
 <script src="rpc.js"></script><script src="popup.js"></script></html>

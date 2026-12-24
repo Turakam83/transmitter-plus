@@ -1,4 +1,4 @@
-# Transmitter+ 0.1.2
+# Transmitter+ 0.1.3
 
 Version de développement pour Firefox, non signée. Le prototype dans prototype/ reste indépendant.
 
@@ -7,7 +7,8 @@ Version de développement pour Firefox, non signée. Le prototype dans prototype
 3. Dans les réglages, indiquer l’URL du serveur (par exemple https://nas.example/transmission/), le nom d’utilisateur et le mot de passe Transmission si nécessaire. Choisir « Tester et enregistrer ». Le client utilise HTTP Basic sur HTTPS. Le raccourci web est indépendant et peut demander une authentification distincte.
    Les identifiants sont facultatifs. Le mot de passe reste en mémoire ou, si demandé, est conservé chiffré avec sa clé dans le profil Firefox. Ce mécanisme ne protège pas contre un accès au profil complet. Pour retirer les identifiants sans connexion, effacer les données de l’extension.
 4. Comparer les compteurs, les labels, les domaines des trackers et les ratios avec ceux du serveur. Utiliser uniquement un torrent de test pour les commandes. Le second clic dans les cinq secondes retire le torrent du serveur et conserve les données.
-5. Le chargement temporaire prend fin au redémarrage de Firefox.
+5. Survoler le domaine du tracker, puis cliquer pour garder la liste ouverte. La refermer avec Échap ou un second clic.
+6. Le chargement temporaire prend fin au redémarrage de Firefox.
 
 Cette version utilise le protocole RPC historique de Transmission avec prise en charge des labels. Elle ne comporte pas encore de menu contextuel pour les liens magnet. Les adresses de serveur restent dans le stockage local de Firefox.
 

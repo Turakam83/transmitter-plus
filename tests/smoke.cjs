@@ -3,7 +3,7 @@ const read=file=>fs.readFileSync('extension/'+file,'utf8')
 const url='https://nas.example/transmission/rpc',hash='a'.repeat(40)
 const calls=[],events={},els={}
 const el=id=>els[id]??={value:'',selectedIndex:0,classList:{toggle(){}},add(){},replaceChildren(){},insertAdjacentHTML(){}}
-const env={URL,AbortController,setTimeout,clearTimeout,setInterval(){},Option:function(){},window:{addEventListener(){}},
+const env={URL,AbortController,setTimeout,clearTimeout,setInterval(){},Option:function(){},window:{innerWidth:780,innerHeight:560,addEventListener(){}},
  document:{getElementById:el,querySelector:el,body:el('body'),addEventListener:(k,f)=>events[k]=f},
  browser:{runtime:{},storage:{local:{get:async()=>({url})}},extension:{getBackgroundPage:()=>({badge:async()=>1})}},
  async fetch(target,opts){
@@ -11,7 +11,7 @@ const env={URL,AbortController,setTimeout,clearTimeout,setInterval(){},Option:fu
   const msg=JSON.parse(opts.body)
   if(!opts.headers['X-Transmission-Session-Id'])return {status:409,headers:{get:()=> 'demo'}}
   calls.push(msg)
-  const torrent={name:'<test>',status:6,labels:['<unsafe>'],uploadRatio:1.9,rateUpload:50,rateDownload:0,totalSize:1e9,percentDone:1,hashString:hash,trackers:[{announce:'https://demo.example/private-key'}]}
+  const torrent={name:'<test>',status:6,labels:['<unsafe>'],uploadRatio:1.9,rateUpload:50,rateDownload:0,totalSize:1e9,percentDone:1,hashString:hash,trackers:[{announce:'https://demo.example/private-key'},{announce:'udp://backup.example:123/hidden-token'},{announce:'https://demo.example/private-key'}]}
   return {ok:true,json:async()=>({result:'success',arguments:{torrents:[torrent]}})}
  }}
 vm.createContext(env)
@@ -30,6 +30,24 @@ const tick=()=>new Promise(r=>setImmediate(r))
  assert.equal(el('badge').textContent,1)
  const html=el('list').innerHTML
  assert(html.includes('demo.example')&&html.includes('&lt;test&gt;')&&!html.includes('private-key')&&!html.includes('<unsafe>'))
+ assert(html.includes('demo.example +1')&&html.includes('data-tracker="0"'))
+ const tr={dataset:{tracker:'0'},closest(){return this},contains(x){return x===this},setAttribute(){},getBoundingClientRect(){return {left:650,top:460,bottom:480}}}
+ const tip=el('trackerTip')
+ Object.assign(tip,{offsetWidth:220,offsetHeight:100,style:{},contains:()=>false})
+ el('list').onmouseover({target:tr,relatedTarget:null})
+ assert.equal(tip.hidden,false)
+ assert(tip.innerHTML.includes('demo.example<br>backup.example')&&!tip.innerHTML.includes('hidden-token')&&!tip.innerHTML.includes('private-key'))
+ assert.equal(tip.style.top,'354px')
+ el('list').onclick({target:tr})
+ el('list').onmouseout({target:tr,relatedTarget:null})
+ assert.equal(tip.hidden,false)
+ el('list').onclick({target:tr})
+ assert.equal(tip.hidden,true)
+ el('list').onkeydown({target:tr,key:'Enter',preventDefault(){}})
+ assert.equal(tip.hidden,false)
+ events.keydown({key:'Escape'})
+ assert.equal(tip.hidden,true)
+ assert.equal(calls.length,1)
  const btn={dataset:{id:'0'},classList:{add(){},remove(){},contains:()=>true},setAttribute(){},contains(x){return x===this},closest(){return this}}
  function click(){events.click({target:btn});el('list').onclick({target:btn})}
  click();assert.equal(btn.textContent,'?');events.keydown({key:'Escape'});click()
