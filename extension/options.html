@@ -1,8 +1,23 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><title>Transmitter+ | Réglages</title>
-<style>body{background:#101721;color:#eff4ff;font:16px/1.6 system-ui;margin:10vh auto;width:min(90%,560px)}input,button{box-sizing:border-box;display:block;padding:12px;width:100%;margin:6px 0 22px;background:#1f2938;border:1px solid #546076;border-radius:8px;color:inherit;font:inherit}button{background:#53e4ba;color:#092922;font-weight:bold;cursor:pointer}p{color:#bbcadc}strong,output{color:#53e4ba}</style>
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Transmitter+ | Connexion</title>
+<style>
+*{box-sizing:border-box}body{color-scheme:dark;background:#101721;color:#eff4ff;font:15px/1.5 system-ui;margin:6vh auto;width:min(92%,540px)}
+form{border:1px solid #354050;border-radius:16px;padding:24px;background:#161e2a}h1{font-size:24px;margin:0 0 18px}
+input,button{padding:10px 12px;border:1px solid #546076;border-radius:8px;color:inherit;background:#101721;font:inherit}
+input:not([type=checkbox]){width:100%;margin-top:5px;min-width:0}label{display:block;font-weight:600}label+label{margin-top:16px}
+div{display:flex;align-items:baseline;gap:6px}button{cursor:pointer}button[type=submit]{width:100%;background:#53e4ba;color:#092922;font-weight:bold;border:0}button:disabled{opacity:.6}
+p,small{font-size:13px;font-weight:400;color:#b8c5d6}p{margin:6px 0 18px}strong,output{color:#53e4ba}output{display:block;margin-top:12px}output:empty{display:none}output.error{color:#ffacb5}input[type=checkbox]{accent-color:#53e4ba}
+</style>
 <h1>Transmitter<strong>+</strong></h1>
-<p>Renseigne l’adresse RPC utilisée par Transmitter. Si ton serveur demande une connexion, ouvre d’abord son interface Transmission dans Firefox. Privilégie HTTPS.</p>
-<form><label>Adresse RPC de Transmission<input type="url" required id="rpcUrl" placeholder="http://nas.local:9091/transmission/rpc"></label>
-<label>Adresse web personnalisée de Transmission (facultative)<input type="url" id="webUrl" placeholder="https://nas.example/transmission/web/"></label><p>Laisse ce champ vide pour ouvrir automatiquement l’interface de Transmission à partir de l’adresse RPC standard.</p>
-<p>Seules les adresses sont enregistrées localement. Firefox te demandera l’accès à l’hôte de Transmission. Les commandes agissent sur le serveur réel. Le retrait conserve les fichiers.</p>
-<button>Tester et enregistrer</button><output role="status"></output></form><script src="rpc.js"></script><script src="options.js"></script></html>
+<form autocomplete="off">
+<label>URL du serveur Transmission<input type="url" required id="rpcUrl" placeholder="https://nas.example/transmission/" spellcheck="false"></label>
+<p>Tu peux reprendre l’URL de Transmitter avec ou sans /rpc à la fin.</p>
+<label>Nom d’utilisateur <small>(facultatif)</small><input id="username" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+<label for="password">Mot de passe</label>
+<div><input type="password" id="password" autocomplete="off"><button type="button" id="show">Afficher</button></div>
+<p id="hint">Utilise les identifiants de Transmission avec une adresse HTTPS.</p>
+<label><input type="checkbox" id="remember"> Se souvenir de moi sur cet appareil</label>
+<p>Sans cette option, le mot de passe reste en mémoire pour la session. Si tu la coches, le mot de passe chiffré et sa clé restent dans le même profil Firefox. Utilise cette option sur un appareil de confiance.</p>
+<label>Adresse web personnalisée <small>(facultative)</small><input type="url" id="webUrl" placeholder="https://nas.example/transmission/web/"></label>
+<p>Laisse ce champ vide pour ouvrir l’interface web de Transmission.</p>
+<button type="submit" disabled>Tester et enregistrer</button><output role="status"></output>
+</form><script src="rpc.js"></script><script src="options.js"></script></html>

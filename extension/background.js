@@ -11,5 +11,5 @@ async function badge(){
 }
 browser.alarms.onAlarm.addListener(()=>badge())
 browser.alarms.create('badge',{periodInMinutes:1})
-browser.storage.onChanged.addListener(changes=>{if(changes.url)badge()})
+browser.storage.onChanged.addListener(changes=>{if(changes.url||changes.loginId)badge()})
 badge()
