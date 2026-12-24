@@ -49,6 +49,10 @@ footer{height:40px;justify-content:space-between;background:#8881}footer button{
 dialog{background:var(--panel);color:var(--text);width:min(360px,92vw);border:1px solid var(--line);border-radius:14px;padding:22px;line-height:1.6}dialog::backdrop{background:#03060bb0}dialog b{font-size:17px}
 @media(max-width:700px){.spark,.size{display:none}.stat{padding-inline:9px}header,footer,nav,form,.row,.stats{padding-inline:12px}nav{gap:13px}form{flex-wrap:wrap}label{flex-basis:100%}select{flex:1}.meta{gap:7px}.row{gap:8px}}
 @media(max-width:530px){.stat strong{font-size:16px}.stat small,footer{font-size:10px}.stat{padding-inline:6px}.stats{display:grid;grid-template-columns:repeat(4,1fr)}.row{position:relative;height:96px;padding-right:52px}.row button{position:absolute;right:9px}.rate{position:absolute;bottom:9px;left:12px;display:flex;width:auto;font-size:11px;gap:10px}.rate small{margin:0;font-size:11px}.info{margin-bottom:20px}.meta{font-size:11px}.brand{font-size:16px}nav{gap:12px}nav button{font-size:11px}#list{height:288px}.stat strong span{display:block;font-size:10px}.stat{align-items:flex-start}header{gap:7px}footer{gap:3px}}
+.actions{display:flex;gap:4px;flex-shrink:0}
+.row .remove:hover,.row .remove.confirm{color:light-dark(#b41932,#ff8795);background:#ff486622;border-color:currentColor}
+.confirm{font:bold 20px system-ui}
+@media(max-width:530px){.row{padding-right:89px}.row .actions{position:absolute;right:9px}.row button{position:static}.meta span{flex-shrink:0}.meta .tracker{flex-shrink:1;min-width:0}}
 </style>
 <main>
 <header><div class="brand"><div class="logo"><span id="badge" title="Torrents actifs">94</span></div><span>Transmitter<em>+</em></span></div><button id="flood">Flood</button><button id="theme" class="square" title="Changer de thème" aria-label="Changer de thème"></button></header>
@@ -86,12 +90,44 @@ tags.forEach(t=>$('labels').add(new Option(t,t)))
 domains.forEach(t=>$('hosts').add(new Option(t,t)))
 const fmt=(x,n=1)=>x.toFixed(n).replace('.',',')
 const status=t=>t.paused?3:t.pct<100?1:2
+const trash=icon('M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7')
+let pending=null
+function cancelRemoval(){
+ if(!pending)return
+ const {button,timer}=pending
+ clearTimeout(timer)
+ button.classList.remove('confirm')
+ button.innerHTML=trash
+ button.title='Retirer le torrent'
+ button.setAttribute('aria-label',button.title+' '+button.dataset.name)
+ pending=null
+}
+function requestRemoval(button,t){
+ if(pending?.button===button && pending.t===t && Date.now()<pending.until){
+  cancelRemoval()
+  data.splice(data.indexOf(t),1)
+  render()
+  return
+ }
+ cancelRemoval()
+ button.classList.add('confirm')
+ button.textContent='?'
+ button.title='Confirmer le retrait du torrent en conservant les fichiers'
+ button.setAttribute('aria-label',button.title+' '+t.name)
+ pending={button,t,until:Date.now()+5000,timer:setTimeout(cancelRemoval,5000)}
+}
+document.addEventListener('click',e=>{
+ if(pending&&!pending.button.contains(e.target))cancelRemoval()
+},true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cancelRemoval()})
+window.addEventListener('blur',cancelRemoval)
 let tab=0
 function spark(k){
  const path=k===0?'M0 26 6 23 10 24 16 15 21 20 27 9 32 13 38 11 43 23 49 17 55 18 61 5 66 12 71 8':'M0 25 6 21 10 23 15 17 21 22 26 15 32 18 38 7 43 11 49 8 55 19 61 16 66 20 71 11'
  return '<svg class="spark" aria-hidden="true" viewBox="0 0 72 32"><path d="'+path+' L71 32H0Z" fill="currentColor" opacity=".12" stroke="none"/><path d="'+path+'"/></svg>'
 }
 function render(){
+ cancelRemoval()
  const counts=[data.length,...[1,2,3].map(s=>data.filter(t=>status(t)===s).length)]
  $('badge').textContent=counts[1]+counts[2]
  const total=k=>fmt(data.reduce((s,t)=>s+(t.paused?0:t[k]),0))
@@ -110,7 +146,7 @@ function render(){
  <div class="meta"><span class="tag" style="color:${tagColor}">${tags[t.tag]}</span><span class="tracker">${globe}${t.host}</span><span>Ratio <b>${fmt(t.ratio,2)}</b></span><span class="size">${fmt(t.size)} Go</span></div>
  <div class="track ${color}"><div style="width:${t.pct}%"></div></div></div>
  <div class="rate ${color}">${rate}<small>${st===1?'Reste '+(eta>=60?Math.ceil(eta/60)+' min':eta+' s'):st===3?'Suspendu':t.ul?'En partage':'En attente'}</small></div>
- <button class="square" data-id="${t.i}" title="${action}" aria-label="${action} ${t.name}">${icon(t.paused?'M6 4l13 8-13 8Z':'M8 5v14M16 5v14')}</button></article>`
+ <div class="actions"><button class="square" data-id="${t.i}" title="${action}" aria-label="${action} ${t.name}">${icon(t.paused?'M6 4l13 8-13 8Z':'M8 5v14M16 5v14')}</button><button class="square remove" data-id="${t.i}" data-name="${t.name}" title="Retirer le torrent" aria-label="Retirer le torrent ${t.name}">${trash}</button></div></article>`
  }).join('')||'<div id="empty">Aucun torrent ne correspond à ces critères.</div>'
 }
 function refresh(){render();$('list').scrollTop=0}
@@ -118,6 +154,14 @@ $('tabs').onclick=e=>{if(e.target.dataset.tab!==undefined){tab=Number(e.target.d
 $('filters').oninput=refresh
 $('filters').onsubmit=e=>e.preventDefault()
 $('reset').onclick=()=>{$('filters').reset();tab=0;refresh()}
-$('list').onclick=e=>{const btn=e.target.closest('button');if(btn){const t=data[btn.dataset.id];t.paused=!t.paused;render()}}
+$('list').onclick=e=>{
+ const btn=e.target.closest('button')
+ if(!btn)return
+ const t=data.find(item=>item.i===Number(btn.dataset.id))
+ if(!t)return
+ if(btn.classList.contains('remove'))return requestRemoval(btn,t)
+ t.paused=!t.paused
+ render()
+}
 render()
 </script></html>
