@@ -92,10 +92,10 @@ function removeLabel(){
 }
 function removalNote(confirming=false){
  const danger=removesFiles(cfg)
- $('removeNote').className=danger?'danger':''
+ $('removeNote').className=confirming&&danger?'danger':''
  $('removeNote').textContent=confirming
   ?(danger?'Un autre clic supprimera le torrent ET ses fichiers':'Un autre clic retirera le torrent sans toucher aux fichiers')
-  :(danger?'Suppression des fichiers activée':'')
+  :''
 }
 async function load(method,t,deleteFiles=false){
  if(busy||pending||!cfg.url)return

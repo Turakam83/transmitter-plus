@@ -1,4 +1,4 @@
-# Transmitter+ 0.2.4
+# Transmitter+ 0.2.5
 
 Version de développement pour Firefox, non signée. Le prototype dans prototype/ reste indépendant.
 
@@ -26,3 +26,5 @@ Cliquer sur le libellé pour inverser le tri, ou sur le chevron pour changer de 
 ### Retour visuel après ajout
 
 Exécuter `node tests/feedback.cjs`. Après confirmation par Transmission, vérifier la coche verte pendant trois secondes puis le retour du compteur. Un doublon affiche « Déjà » en bleu. Vérifier également deux ajouts rapprochés et la validation du dossier.
+
+Le rappel rouge reste visible dans les réglages quand la suppression des fichiers est activée. Dans la fenêtre principale, le premier clic sur la corbeille affiche un avertissement jusqu’à confirmation, annulation ou expiration des cinq secondes.
