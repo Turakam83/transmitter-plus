@@ -1,10 +1,10 @@
-# Transmitter+ 0.2.6
+# Transmitter+ 0.2.7
 
 Version de développement pour Firefox, non signée. Le prototype dans prototype/ reste indépendant.
 
 1. Ouvrir about:debugging#/runtime/this-firefox dans Firefox.
 2. Choisir « Charger un module complémentaire temporaire » et sélectionner extension/manifest.json ou le ZIP contenant ce manifeste à sa racine.
-3. Dans les réglages, indiquer l’URL du serveur (par exemple https://nas.example/transmission/), le nom d’utilisateur et le mot de passe Transmission si nécessaire. Choisir « Tester et enregistrer ». Le client utilise HTTP Basic sur HTTPS. Le raccourci web est indépendant et peut demander une authentification distincte.
+3. Cliquer sur la roue dentée en haut à droite, après le bouton de thème. Dans les réglages, indiquer l’URL du serveur (par exemple https://nas.example/transmission/), le nom d’utilisateur et le mot de passe Transmission si nécessaire. Choisir « Tester et enregistrer ». Le client utilise HTTP Basic sur HTTPS. Le raccourci web est indépendant et peut demander une authentification distincte.
    Les identifiants sont facultatifs. Le mot de passe reste en mémoire ou, si demandé, est conservé chiffré avec sa clé dans le profil Firefox. Ce mécanisme ne protège pas contre un accès au profil complet. Pour retirer les identifiants sans connexion, effacer les données de l’extension.
    Vérifier le bandeau vert avec le nombre de torrents actifs. Modifier un champ pour masquer le résultat précédent.
 4. Comparer les compteurs, les labels, les domaines des trackers et les ratios avec ceux du serveur. Utiliser uniquement un torrent de test pour les commandes. Le second clic dans les cinq secondes retire le torrent du serveur. Par défaut, les fichiers restent sur le serveur. L’option de suppression des fichiers est propre au serveur et au compte. Pour vérifier ce mode, utiliser le test simulé tests/smoke.cjs.

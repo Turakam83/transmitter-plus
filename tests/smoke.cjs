@@ -1,11 +1,12 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const read=file=>fs.readFileSync('extension/'+file,'utf8')
 const url='https://nas.example/transmission/rpc',hash='a'.repeat(40)
+let opened=0
 const calls=[],events={},els={},prefs={}
 const el=id=>els[id]??={setAttribute(){},focus(){},value:'',selectedIndex:0,classList:{toggle(key,on){this[key]=on}},add(){},replaceChildren(){},insertAdjacentHTML(){}}
 const env={URL,AbortController,setTimeout,clearTimeout,setInterval(){},Option:function(){},window:{innerWidth:780,innerHeight:560,addEventListener(){}},
  document:{getElementById:el,querySelector:el,body:el('body'),addEventListener:(k,f)=>events[k]=f},
- browser:{runtime:{},storage:{local:{get:async()=>({url,...prefs}),set:async v=>Object.assign(prefs,v)}},extension:{getBackgroundPage:()=>({badge:async()=>1,trackerWarnings:async()=>({})})}},
+ browser:{runtime:{openOptionsPage(){opened++}},storage:{local:{get:async()=>({url,...prefs}),set:async v=>Object.assign(prefs,v)}},extension:{getBackgroundPage:()=>({badge:async()=>1,trackerWarnings:async()=>({})})}},
  async fetch(target,opts){
   assert.equal(target,url)
   const msg=JSON.parse(opts.body)
@@ -20,6 +21,12 @@ vm.runInContext(read('rpc.js')+'\n'+read('preferences.js')+'\n'+read('popup.js')
 const tick=()=>new Promise(r=>setImmediate(r))
 ;(async()=>{
  await tick()
+ const markup=read('popup.html')
+ assert.equal(markup.match(/id="options"/g)?.length,1)
+ assert.match(markup,/<header>[^]*id="theme"[^]*id="options"[^>]*aria-label="Réglages">\s*<svg[^]*?<\/svg>\s*<\/button><\/header>/)
+ assert(!markup.split('<footer>')[1].includes('id="options"'))
+ el('options').onclick()
+ assert.equal(opened,1)
  assert.equal(env.webAddress({url}),'https://nas.example/transmission/web/')
  assert.equal(env.webAddress({url:'http://nas.example:9091/proxy/transmission/rpc/'}),'http://nas.example:9091/proxy/transmission/web/')
  assert.equal(env.webAddress({url,webUrl:'https://custom.example/'}),'https://custom.example/')

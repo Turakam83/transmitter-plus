@@ -44,7 +44,7 @@ select{font-size:12px;padding:0 5px}
 .track{height:3px;border-radius:6px;background:var(--line);overflow:hidden}.track div{background:currentColor;height:100%}
 .rate{text-align:right;font-weight:600;width:93px}.rate small{font-weight:400;display:block;margin-top:5px}
 .square{padding:0;width:33px}.row button{background:transparent;color:var(--soft)}
-footer{height:40px;justify-content:space-between;background:#8881}footer button{border:none;background:none;color:var(--mint);padding:0}
+footer{height:40px;justify-content:space-between;background:#8881}
 #empty{text-align:center;padding:80px 10px;color:var(--soft)}
 dialog{background:var(--panel);color:var(--text);width:min(360px,92vw);border:1px solid var(--line);border-radius:14px;padding:22px;line-height:1.6}dialog::backdrop{background:#03060bb0}dialog b{font-size:17px}
 @media(max-width:700px){.spark,.size{display:none}.stat{padding-inline:9px}header,footer,nav,form,.row,.stats{padding-inline:12px}nav{gap:13px}form{flex-wrap:wrap}label{flex-basis:100%}select{flex:1}.meta{gap:7px}.row{gap:8px}}
@@ -87,7 +87,9 @@ nav .active[data-tab]:not([data-tab="0"]){border-radius:7px 7px 0 0;padding-inli
 #removeNote.danger{background:#ff48661c;padding:4px 8px;border-radius:6px}
 </style>
 <main>
-<header><div class="brand"><div class="logo"><span id="badge" title="Torrents actifs">…</span></div><span>Transmitter<em>+</em></span></div><button id="transmission">Transmission</button><button id="reload" class="square" title="Actualiser" aria-label="Actualiser"></button><button id="theme" class="square" title="Changer de thème" aria-label="Changer de thème"></button></header>
+<header><div class="brand"><div class="logo"><span id="badge" title="Torrents actifs">…</span></div><span>Transmitter<em>+</em></span></div><button id="transmission">Transmission</button><button id="reload" class="square" title="Actualiser" aria-label="Actualiser"></button><button id="theme" class="square" title="Changer de thème" aria-label="Changer de thème"></button><button type="button" class="square" id="options" title="Réglages" aria-label="Réglages">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.6 1.8.8 2.3-1.3 2.8 2.8-1.3 2.3.8 1.8 2 .5v3l-2 .5-.8 1.8 1.3 2.3-2.8 2.8-2.3-1.3-1.8.8L14 24h-4l-.6-2.6-1.8-.8-2.3 1.3-2.8-2.8 1.3-2.3L3 15l-2-.5v-3l2-.5.8-1.8-1.3-2.3 2.8-2.8 2.3 1.3 1.8-.8Z" transform="translate(0 -1)"/><circle cx="12" cy="12" r="3.6"/></svg>
+</button></header>
 <section class="stats" id="stats"></section>
 <nav id="tabs" aria-label="État"></nav>
 <form id="filters"><label id="searchBox"><input id="query" type="search" aria-label="Rechercher" placeholder="Rechercher un torrent…"></label>
@@ -99,6 +101,6 @@ nav .active[data-tab]:not([data-tab="0"]){border-radius:7px 7px 0 0;padding-inli
 <div id="orderMenu" hidden></div></div>
 <button type="button" class="square" id="clearFilters" title="Réinitialiser les filtres et le tri" aria-label="Réinitialiser les filtres et le tri" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M7 4h14l-6 7m-2 2v7l-4-2v-6L3 5"/></svg></button></form>
 <section id="list" aria-label="Torrents"></section>
-<footer><span id="count" aria-live="polite"></span><span id="removeNote" role="status" aria-live="polite"></span><span><button id="options">Réglages</button></span></footer>
+<footer><span id="count" aria-live="polite"></span><span id="removeNote" role="status" aria-live="polite"></span></footer>
 </main><aside id="trackerTip" hidden role="tooltip"></aside>
 <script src="rpc.js"></script><script src="preferences.js"></script><script src="popup.js"></script></html>
