@@ -7,6 +7,7 @@ const env={URL,crypto,
  clearTimeout(id){timers.delete(id)},
  browser:{
   browserAction:{
+   setIcon({path}){assert(fs.existsSync("extension/"+path));paint.icon=path},
    setBadgeText({text}){paint.text=text},
    setBadgeBackgroundColor({color}){paint.color=color},
    setTitle({title}){paint.title=title}
@@ -32,17 +33,24 @@ const expire=()=>{assert.equal(timers.size,1);const fn=timers.get(timer);timers.
  await env.badge()
  assert.equal(paint.text,'94')
  await send()
- assert.equal(paint.text,'✓')
+ assert.equal(paint.text,'+1')
+ await vm.runInContext('iconUpdate',env)
+ assert.equal(paint.icon,'added.svg')
  assert.equal(paint.color,'#087c48')
  assert.equal(await env.badge(),'95')
- assert.equal(paint.text,'✓')
+ assert.equal(paint.text,'+1')
  await send()
  await env.badge()
  expire()
- assert.deepEqual(paint,{text:'96',color:null,title:'Transmitter+'})
+ await vm.runInContext('iconUpdate',env)
+ assert.deepEqual(paint,{icon:'icon.svg',text:'96',color:null,title:'Transmitter+'})
  mode='duplicate'
  await send()
- assert.equal(paint.text,'Déjà')
+ await vm.runInContext('iconUpdate',env)
+ assert.equal(paint.text,'+0')
+ assert.equal(paint.color,'#185ba3')
+ assert.equal(paint.icon,'duplicate.svg')
+ assert.match(paint.title,/déjà présent/)
  assert.equal(windows.length,0)
  expire()
  mode='error'
@@ -55,7 +63,7 @@ const expire=()=>{assert.equal(timers.size,1);const fn=timers.get(timer);timers.
  assert.equal(timers.size,0)
  const req=env.getRequest(windows[1].url.split('#')[1])
  await env.sendTorrent(req,'/downloads')
- assert.equal(paint.text,'✓')
+ assert.equal(paint.text,'+1')
  await env.badge()
  expire()
  assert.equal(paint.text,'97')

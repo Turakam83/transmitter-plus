@@ -1,7 +1,9 @@
 'use strict'
 let countText='',badgeRequest=0,feedbackTimer=null
 const action=browser.browserAction
-function paintBadge(text,color,title){
+let iconUpdate=Promise.resolve()
+function paintBadge(text,color,title,path='icon.svg'){
+ iconUpdate=iconUpdate.then(()=>action.setIcon({path})).catch(()=>{})
  // Feedback is cosmetic. A failed UI update must not trigger a second add.
  Promise.allSettled([
   action.setBadgeText({text}),
@@ -11,8 +13,8 @@ function paintBadge(text,color,title){
 }
 function showAddFeedback(duplicate){
  clearTimeout(feedbackTimer)
- if(duplicate)paintBadge('Déjà','#185ba3','Transmitter+ • Torrent déjà présent')
- else paintBadge('✓','#087c48','Transmitter+ • Torrent ajouté')
+ if(duplicate)paintBadge('+0','#185ba3','Transmitter+ • Torrent déjà présent','duplicate.svg')
+ else paintBadge('+1','#087c48','Transmitter+ • Torrent ajouté','added.svg')
  feedbackTimer=setTimeout(()=>{
   feedbackTimer=null
   paintBadge(countText,null,'Transmitter+')
