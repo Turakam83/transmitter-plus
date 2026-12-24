@@ -6,8 +6,8 @@ ask.onchange=async()=>{
  ask.disabled=true
  try{
   await browser.storage.local.set({askFolder:ask.checked})
-  statusText.textContent='Préférence enregistrée.'
- }catch{ask.checked=!ask.checked;statusText.textContent='Enregistrement impossible.'}
+  field('askStatus').textContent=tr("Préférence enregistrée.")
+ }catch{ask.checked=!ask.checked;field('askStatus').textContent=tr("Enregistrement impossible.")}
  finally{ask.disabled=false}
 }
 let generation=0
@@ -17,7 +17,7 @@ async function showColors(){
  if(!url||generation!==id)return
  const note=field('colorNote'),box=field('colors')
  box.replaceChildren()
- note.textContent='Recherche des labels…'
+ note.textContent=tr("Recherche des labels…")
  try{
   const result=await rpc(url,'torrent-get',{fields:['labels']})
   const tags=[...new Set(result.torrents.flatMap(t=>t.labels||[]))].sort()
@@ -27,7 +27,7 @@ async function showColors(){
   const colors=assignColors(tags,entries)
   if(colors.size!==entries.length)await browser.storage.local.set({[key]:[...colors]})
   if(id!==generation)return
-  note.textContent=tags.length?'Clique sur une couleur pour la modifier. Les changements sont enregistrés automatiquement.':'Aucun label sur ce serveur.'
+  note.textContent=tags.length?tr("Clique sur une couleur pour la modifier. Les changements sont enregistrés automatiquement."):tr("Aucun label sur ce serveur.")
   for(const tag of tags){
    const label=document.createElement('label'),input=document.createElement('input')
    input.type='color'
@@ -37,12 +37,12 @@ async function showColors(){
     const latest=new Map((await browser.storage.local.get(key))[key]||[])
     latest.set(tag,input.value)
     await browser.storage.local.set({[key]:[...latest]})
-    statusText.textContent='Couleur enregistrée pour '+tag+'.'
+    statusText.textContent=tr("Couleur enregistrée pour")+' '+tag+'.'
    }
    label.append(tag,input)
    box.append(label)
   }
- }catch{if(generation===id)note.textContent='Labels indisponibles. Vérifie la connexion à Transmission.'}
+ }catch{if(generation===id)note.textContent=tr("Labels indisponibles. Vérifie la connexion à Transmission.")}
 }
 browser.storage.onChanged.addListener(changes=>{if(changes.loginId)showColors()})
 showColors()
@@ -56,10 +56,10 @@ warningSwitch.onchange=async()=>{
  warningSwitch.disabled=true
  try{
   await browser.storage.local.set({trackerWarningsEnabled:warningSwitch.checked})
-  field('warnStatus').textContent=warningSwitch.checked?'Avertissements activés.':'Avertissements désactivés.'
+  field('warnStatus').textContent=warningSwitch.checked?tr("Avertissements activés."):tr("Avertissements désactivés.")
  }catch{
   warningSwitch.checked=!warningSwitch.checked
-  field('warnStatus').textContent='Enregistrement impossible.'
+  field('warnStatus').textContent=tr("Enregistrement impossible.")
  }finally{warningSwitch.disabled=false}
 }
 
@@ -72,8 +72,8 @@ async function syncDeletion(){
  deletionScope=await browser.storage.local.get(deletionKeys)
  deleteBox.checked=removesFiles(deletionScope)
  deleteBox.disabled=!deletionScope.url
- deleteStatus.style.color=deleteBox.checked?'#ff9eaa':''
- deleteStatus.textContent=!deletionScope.url?'Configure d’abord ton serveur.':deleteBox.checked?'Suppression des fichiers activée pour ce serveur et ce compte.':'Les fichiers resteront sur le serveur.'
+ deleteStatus.classList.toggle('danger',deleteBox.checked)
+ deleteStatus.textContent=!deletionScope.url?tr("Configure d’abord ton serveur."):deleteBox.checked?tr("Suppression des fichiers activée pour ce serveur et ce compte."):tr("Les fichiers resteront sur le serveur.")
 }
 deleteBox.onchange=async()=>{
  deleteBox.disabled=true
@@ -87,7 +87,7 @@ deleteBox.onchange=async()=>{
  }catch{
   deleteBox.checked=removesFiles(scope)
   deleteBox.disabled=false
-  deleteStatus.textContent='Impossible d’enregistrer ce réglage.'
+  deleteStatus.textContent=tr("Impossible d’enregistrer ce réglage.")
  }
 }
 browser.storage.onChanged.addListener(changes=>{

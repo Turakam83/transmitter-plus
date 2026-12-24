@@ -10,7 +10,10 @@ const context={URL,AbortController,setTimeout,clearTimeout,TextEncoder,TextDecod
   if(!opts.headers['X-Transmission-Session-Id'])return {status:409,headers:{get:()=> 'test-session'}}
   return {ok:true,json:async()=>({result:'success',arguments:{activeTorrentCount:42,torrents:[]}})}
  }}
+Object.assign(context,{window:context.window||{addEventListener(){}},document:context.document||{},localStorage:{getItem:()=>null}})
+context.browser.i18n={getUILanguage:()=>'fr-FR'}
 vm.createContext(context)
+vm.runInContext(fs.readFileSync('extension/locale.js','utf8'),context)
 for(const name of ['rpc','credentials'])vm.runInContext(fs.readFileSync('extension/'+name+'.js','utf8'),context)
 context.vault=async(action,r)=>{if(action==='get')return record;record=r}
 ;(async()=>{

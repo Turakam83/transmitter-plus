@@ -2,7 +2,7 @@
 function endpoint(raw){
  const url=new URL(raw)
  if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.search||url.hash)
-   throw Error('Utilise une adresse HTTP ou HTTPS sans identifiants ni paramètres.')
+   throw Error(tr("Utilise une adresse HTTP ou HTTPS sans identifiants ni paramètres."))
  return url
 }
 function rpcAddress(raw){
@@ -14,7 +14,7 @@ function rpcAddress(raw){
  return url
 }
 function basicHeader(user,password){
- if(user.includes(':'))throw Error('Le nom d’utilisateur ne peut pas contenir deux-points.')
+ if(user.includes(':'))throw Error(tr("Le nom d’utilisateur ne peut pas contenir deux-points."))
  const bytes=new TextEncoder().encode(user+':'+password)
  return 'Basic '+btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''))
 }
@@ -23,13 +23,13 @@ async function rpc(url,method,args={},retry=true,login){
  const target=endpoint(url)
  if(login===undefined){
   const cfg=await browser.storage.local.get(['url','username','loginId'])
-  if(cfg.url!==url)throw Error('Serveur modifié. Rouvre Transmitter+.')
+  if(cfg.url!==url)throw Error(tr("Serveur modifié. Rouvre Transmitter+."))
   login=cfg.username?await browser.extension.getBackgroundPage().getLogin(cfg):null
  }
  const key='X-Transmission-Session-Id'
  const headers={'Content-Type':'application/json'}
  if(login){
-  if(login.url!==target.href||target.protocol!=='https:')throw Error('Les identifiants nécessitent une adresse HTTPS correspondant au serveur enregistré.')
+  if(login.url!==target.href||target.protocol!=='https:')throw Error(tr("Les identifiants nécessitent une adresse HTTPS correspondant au serveur enregistré."))
   headers.Authorization=basicHeader(login.username,login.password)
  }
  if(sessions.has(url))headers[key]=sessions.get(url)
@@ -41,15 +41,15 @@ async function rpc(url,method,args={},retry=true,login){
    sessions.set(url,res.headers.get(key))
    return rpc(url,method,args,false,login)
   }
-  if(res.status===401)throw Error('Accès refusé. Vérifie le nom d’utilisateur et le mot de passe Transmission.')
-  if(!res.ok)throw Error('Erreur HTTP '+res.status)
-  const json=await res.json().catch(()=>{throw Error('Réponse inattendue. Vérifie l’adresse du serveur Transmission.')})
-  if(json.result!=='success')throw Error('Requête refusée par Transmission.')
+  if(res.status===401)throw Error(tr("Accès refusé. Vérifie le nom d’utilisateur et le mot de passe Transmission."))
+  if(!res.ok)throw Error(tr("Erreur HTTP")+' '+res.status)
+  const json=await res.json().catch(()=>{throw Error(tr("Réponse inattendue. Vérifie l’adresse du serveur Transmission."))})
+  if(json.result!=='success')throw Error(tr("Requête refusée par Transmission."))
   return json.arguments
  }finally{clearTimeout(timer)}
 }
 function mutate(url,method,hash,deleteFiles=false){
- if(!['torrent-start','torrent-stop','torrent-remove'].includes(method)||!/^[a-f0-9]{40}$/i.test(hash)||typeof hash!=='string')throw Error('Cible invalide.')
+ if(!['torrent-start','torrent-stop','torrent-remove'].includes(method)||!/^[a-f0-9]{40}$/i.test(hash)||typeof hash!=='string')throw Error(tr("Cible invalide."))
  const args={ids:[hash]}
  if(method==='torrent-remove')args['delete-local-data']=deleteFiles===true
  return rpc(url,method,args)

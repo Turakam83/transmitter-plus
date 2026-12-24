@@ -1,4 +1,4 @@
-# Transmitter+ 0.2.8
+# Transmitter+ 0.3.0
 
 Version de développement pour Firefox, non signée. Le prototype dans prototype/ reste indépendant.
 
@@ -28,3 +28,7 @@ Cliquer sur le libellé pour inverser le tri, ou sur le chevron pour changer de 
 Exécuter `node tests/feedback.cjs`. Après confirmation par Transmission, vérifier le badge vert +1 pendant trois secondes puis le retour du compteur. Un doublon affiche le badge bleu +0. L’icône de Transmitter+ reste identique dans les deux cas. Vérifier également deux ajouts rapprochés et la validation du dossier.
 
 Le rappel rouge reste visible dans les réglages quand la suppression des fichiers est activée. Dans la fenêtre principale, le premier clic sur la corbeille affiche un avertissement jusqu’à confirmation, annulation ou expiration des cinq secondes.
+
+### Réglages et débits
+
+Tester les cinq rubriques et les deux thèmes. La langue du navigateur est sélectionnée par défaut, avec l’anglais comme langue de repli. Essayer aussi une langue manuelle et rouvrir le menu contextuel. Les courbes couvrent les cinq dernières minutes et utilisent les relevés de session en mémoire. Aucun historique ne survit à la fermeture de Firefox. Exécuter également `node tests/settings.cjs`.

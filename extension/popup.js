@@ -47,7 +47,7 @@ function showTrackers(el,lock=false){
  anchor=el
  pinned=lock
  el.setAttribute('aria-expanded','true')
- tip.innerHTML=warning?escapeHTML(warning.message):title?escapeHTML(el.textContent):'<b>'+hosts.length+' domaines de trackers'+'</b>'+hosts.map(escapeHTML).join('<br>')
+ tip.innerHTML=warning?escapeHTML(warning.message):title?escapeHTML(el.textContent):'<b>'+hosts.length+' '+tr("domaines de trackers")+'</b>'+hosts.map(escapeHTML).join('<br>')
  tip.hidden=false
  tip.scrollTop=0
  const r=el.getBoundingClientRect()
@@ -80,21 +80,21 @@ function notice(msg){
  hideTrackers()
  connected=false
  cancelRemoval()
- $('list').innerHTML='<div id="empty">'+escapeHTML(msg)+'<button id="configure">Ouvrir les réglages</button></div>'
+ $('list').innerHTML='<div id="empty">'+escapeHTML(msg)+'<button id="configure">'+tr("Ouvrir les réglages")+'</button></div>'
  $('configure').onclick=$('options').onclick
- $('count').textContent='Hors connexion'
+ $('count').textContent=tr("Hors connexion")
  $('stats').replaceChildren()
  $('tabs').replaceChildren()
  $('badge').textContent='!'
 }
 function removeLabel(){
- return removesFiles(cfg)?'Supprimer le torrent et ses fichiers':'Retirer le torrent en conservant les fichiers'
+ return removesFiles(cfg)?tr("Supprimer le torrent et ses fichiers"):tr("Retirer le torrent en conservant les fichiers")
 }
 function removalNote(confirming=false){
  const danger=removesFiles(cfg)
  $('removeNote').className=confirming&&danger?'danger':''
  $('removeNote').textContent=confirming
-  ?(danger?'Un autre clic supprimera le torrent ET ses fichiers':'Un autre clic retirera le torrent sans toucher aux fichiers')
+  ?(danger?tr("Un autre clic supprimera le torrent ET ses fichiers"):tr("Un autre clic retirera le torrent sans toucher aux fichiers"))
   :''
 }
 async function load(method,t,deleteFiles=false){
@@ -105,9 +105,9 @@ async function load(method,t,deleteFiles=false){
  try{
   if(method){
    const current=await browser.storage.local.get(['url','username','loginId','fileRemoval'])
-   if(current.url!==cfg.url)throw Error('Serveur modifié. Rouvre la fenêtre.')
+   if(current.url!==cfg.url)throw Error(tr("Serveur modifié. Rouvre la fenêtre."))
    if(method==='torrent-remove'&&(current.loginId!==cfg.loginId||current.username!==cfg.username||removesFiles(current)!==deleteFiles)){
-    $('removeNote').textContent='Réglages modifiés. Rouvre Transmitter+.'
+    $('removeNote').textContent=tr("Réglages modifiés. Rouvre Transmitter+.")
     return
    }
    await mutate(cfg.url,method,t.hash,deleteFiles)
@@ -145,13 +145,13 @@ browser.storage.local.get(['url','webUrl','flood','light','username','loginId','
  document.body.classList.toggle('light',!!cfg.light)
  $('theme').onclick=()=>browser.storage.local.set({light:document.body.classList.toggle('light')})
  if(!cfg.url)$('reload').disabled=true
- if(!cfg.url)return notice('Configure ton serveur Transmission pour commencer.')
- $('list').textContent='Connexion…'
+ if(!cfg.url)return notice(tr("Configure ton serveur Transmission pour commencer."))
+ $('list').textContent=tr("Connexion…")
  load()
  setInterval(()=>{if(connected&&!document.hidden&&!anchor)load()},10000)
 })
 const globe=icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20')
-const fmt=(x,n=1)=>x.toFixed(n).replace('.',',')
+const fmt=(x,n=1)=>x.toLocaleString(currentLocale,{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:false})
 const status=t=>t.paused?3:t.state>=5?2:1
 const trash=icon('M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7')
 let pending=null
@@ -188,10 +188,10 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){cancelRemoval();hideTrackers()}})
 window.addEventListener('blur',cancelRemoval)
 let tab=0,order=0,reversed=false
-const captions=[['Plus récents ↓','Plus anciens ↑'],['Ratio décroissant ↓','Ratio croissant ↑'],['Taille décroissante ↓','Taille croissante ↑'],['Nom A à Z ↑','Nom Z à A ↓']]
+const captions=[[tr("Plus récents ↓"),tr("Plus anciens ↑")],[tr("Ratio décroissant ↓"),tr("Ratio croissant ↑")],[tr("Taille décroissante ↓"),tr("Taille croissante ↑")],[tr("Nom A à Z ↑"),tr("Nom Z à A ↓")]]
 function drawSort(){
  $('reverseOrder').textContent=captions[order][Number(reversed)]
- $('reverseOrder').setAttribute('aria-label',captions[order][Number(reversed)]+', inverser le tri')
+ $('reverseOrder').setAttribute('aria-label',captions[order][Number(reversed)]+', '+tr("Inverser le tri"))
  $('orderMenu').innerHTML=captions.map((pair,i)=>'<button type="button" data-sort="'+i+'" aria-pressed="'+(i===order)+'">'+pair[Number(i===order&&reversed)]+'</button>').join('')
 }
 function menu(open){
@@ -225,13 +225,32 @@ function sortRows(rows){
    return sign*(ratio(b)-ratio(a))
   }
   if(order===2)return sign*(b.size-a.size)
-  return sign*a.name.localeCompare(b.name,'fr',{numeric:true,sensitivity:'base'})
+  return sign*a.name.localeCompare(b.name,currentLocale,{numeric:true,sensitivity:'base'})
  })
 }
 function highlightFilters(){
  const fields={query:!!$('query').value.trim(),labels:!!$('labels').value,hosts:!!$('hosts').value,order:order!==0||reversed}
  for(const [id,active] of Object.entries(fields))$(id).classList.toggle('filtered',active)
  $('clearFilters').disabled=tab===0&&!Object.values(fields).some(Boolean)
+}
+function rateGraph(points,key,now){
+ if(!points.length)return ''
+ const peak=Math.max(0.001,...points.map(p=>p[key]))
+ const paths=[]
+ let previous=-Infinity,x,y
+ for(const p of points){
+  x=(2+72*Math.max(0,1-(now-p.time)/300000)).toFixed(2)
+  y=(29-25*p[key]/peak).toFixed(2)
+  if(p.time-previous>90000)paths.push({start:x,line:''})
+  const segment=paths[paths.length-1]
+  segment.line+=(segment.line?'L':'M')+x+' '+y
+  segment.end=x
+  previous=p.time
+ }
+ const title=tr("5 dernières minutes")
+ return '<svg class="spark" role="img" aria-label="'+title+'" viewBox="0 0 77 33"><title>'+title+'</title><path opacity=".2" d="M2 29H74"/>'+
+ paths.map(s=>'<path fill="currentColor" opacity=".14" stroke="none" d="'+s.line+'L'+s.end+' 30H'+s.start+'Z"/><path d="'+s.line+'"/>').join('')+
+ '<circle fill="currentColor" stroke="none" cx="'+x+'" cy="'+y+'" r="2.4"/></svg>'
 }
 function render(){
  removalNote()
@@ -242,26 +261,29 @@ function render(){
  cancelRemoval()
  const counts=[data.length,...[1,2,3].map(s=>data.filter(t=>status(t)===s).length)]
  $('badge').textContent=active
- const total=k=>fmt(data.reduce((s,t)=>s+(t.paused?0:t[k]),0))
- $('stats').innerHTML=['Réception','Envoi','Téléchargement','En partage'].map((l,i)=>'<div class="stat '+(['down','up','',''][i])+'"><div><small>'+l+'</small><strong>'+([total('dl'),total('ul'),counts[1],counts[2]][i])+(i<2?' <span>Mo/s</span>':'')+'</strong></div>'+'</div>').join('')
- $('tabs').innerHTML=['Tous','En cours','En partage','En pause'].map((s,i)=>'<button data-tab="'+i+'" aria-pressed="'+(tab===i)+'" class="'+(tab===i?'active':'')+'">'+s+' · '+counts[i]+'</button>').join('')
+ const now=Date.now()
+ const points=bg.getRates(cfg.url,now)
+ const latest=points[points.length-1]
+ const total=k=>fmt(latest&&now-latest.time<15000?latest[k]:data.reduce((s,t)=>s+(t.paused?0:t[k]),0))
+ $('stats').innerHTML=[tr("Réception"),tr("Envoi"),tr("Téléchargement"),tr("En partage")].map((l,i)=>'<div class="stat '+(['down','up','',''][i])+'"><div><small>'+l+'</small><strong>'+([total('dl'),total('ul'),counts[1],counts[2]][i])+(i<2?' <span>'+tr("Mo/s")+'</span>':'')+'</strong></div>'+(i<2?rateGraph(points,i?'ul':'dl',now):'')+'</div>').join('')
+ $('tabs').innerHTML=[tr("Tous"),tr("En cours"),tr("En partage"),tr("En pause")].map((s,i)=>'<button data-tab="'+i+'" aria-pressed="'+(tab===i)+'" class="'+(tab===i?'active':'')+'">'+s+' · '+counts[i]+'</button>').join('')
  const q=$('query').value.toLowerCase().trim()
  const rows=data.filter(t=>(!tab||status(t)===tab)&&(!$('labels').value||t.tags.includes($('labels').value))&&(!$('hosts').value||t.hosts.includes($('hosts').value))&&[t.name,...t.tags,...t.hosts].join(' ').toLowerCase().replaceAll('.',' ').includes(q.replaceAll('.',' ')))
  sortRows(rows)
- $('count').textContent=rows.length+' torrent'+(rows.length===1?'':'s')+' sur '+data.length
+ $('count').textContent=rows.length+' '+(currentLocale==='de'?'Torrent':'torrent')+(rows.length===1||currentLocale==='it'?'':'s')+' '+tr("sur")+' '+data.length
  $('list').innerHTML=rows.map((t,i)=>{
- const name=escapeHTML(t.name),tag=escapeHTML(t.tags.join(', ')||'Sans label'),host=escapeHTML(t.hosts[0]||'Aucun tracker')+(t.hosts.length>1?' +'+(t.hosts.length-1):'')
- const st=status(t),color=['','down','up',''][st],action=t.paused?'Reprendre':'Mettre en pause'
- const rate=({1:'En attente',2:'Vérification',3:'En file',5:'En file'})[t.state] || (st===3?'En pause':st===1?'↓ '+fmt(t.dl)+' Mo/s':t.ul?'↑ '+fmt(t.ul)+' Mo/s':'En partage')
+ const name=escapeHTML(t.name),tag=escapeHTML(t.tags.join(', ')||tr("Sans label")),host=escapeHTML(t.hosts[0]||tr("Aucun tracker"))+(t.hosts.length>1?' +'+(t.hosts.length-1):'')
+ const st=status(t),color=['','down','up',''][st],action=t.paused?tr("Reprendre"):tr("Mettre en pause")
+ const rate=({1:tr("En attente"),2:tr("Vérification"),3:tr("En file"),5:tr("En file")})[t.state] || (st===3?tr("En pause"):st===1?'↓ '+fmt(t.dl)+' '+tr("Mo/s"):t.ul?'↑ '+fmt(t.ul)+' '+tr("Mo/s"):tr("En partage"))
  const eta=t.eta
  const warning=t.warning?'<span class="warning '+t.warning.level+'" tabindex="0" role="button" aria-expanded="false" aria-controls="trackerTip" aria-label="'+escapeHTML(t.warning.message)+'" data-warning="'+data.indexOf(t)+'">'+icon('M12 3 2 21h20L12 3ZM12 9v5m0 3v.2')+'</span>':''
- const chips=(t.tags.length?t.tags:['Sans label']).map(label=>'<span class="tag" style="'+chip(label,colors)+'">'+escapeHTML(label)+'</span>').join('')
+ const chips=(t.tags.length?t.tags:[tr("Sans label")]).map(label=>'<span class="tag" style="'+chip(label,colors)+'">'+escapeHTML(label)+'</span>').join('')
  return `<article class="row"><div class="info"><div class="line"><span class="name" data-full>${name}</span><b class="${color}">${t.pct}%</b></div>
- <div class="meta"><div class="chips">${chips}</div><span class="tracker" ${t.hosts.length>1?'role="button" tabindex="0" aria-expanded="false" aria-controls="trackerTip" data-tracker="'+data.indexOf(t)+'"':''}>${globe}${host}</span>${warning}<span>Ratio <b>${t.ratio===-2?"∞":t.ratio<0?"N/D":fmt(t.ratio,2)}</b></span><span class="size">${fmt(t.size)} Go</span></div>
+ <div class="meta"><div class="chips">${chips}</div><span class="tracker" ${t.hosts.length>1?'role="button" tabindex="0" aria-expanded="false" aria-controls="trackerTip" data-tracker="'+data.indexOf(t)+'"':''}>${globe}${host}</span>${warning}<span>${tr("Ratio")} <b>${t.ratio===-2?"∞":t.ratio<0?"N/D":fmt(t.ratio,2)}</b></span><span class="size">${fmt(t.size)} ${tr("Go")}</span></div>
  <div class="track ${color}"><div style="width:${t.pct}%"></div></div></div>
- <div class="rate ${color}">${rate}<small>${st===1&&eta<0?'Estimation…':st===1?'Reste '+(eta>=60?Math.ceil(eta/60)+' min':eta+' s'):st===3?'Suspendu':t.ul?'En partage':'En attente'}</small></div>
+ <div class="rate ${color}">${rate}<small>${st===1&&eta<0?tr("Estimation…"):st===1?tr("Reste")+' '+(eta>=60?Math.ceil(eta/60)+' min':eta+' s'):st===3?tr("Suspendu"):t.ul?tr("En partage"):tr("En attente")}</small></div>
  <div class="actions"><button class="square" data-id="${data.indexOf(t)}" title="${action}" aria-label="${action} ${name}">${icon(t.paused?'M6 4l13 8-13 8Z':'M8 5v14M16 5v14')}</button><button class="square remove${removesFiles(cfg)?' destructive':''}" data-id="${data.indexOf(t)}" data-name="${name}" title="${removeLabel()}" aria-label="${removeLabel()} ${name}">${trash}</button></div></article>`
- }).join('')||'<div id="empty">Aucun torrent ne correspond à ces critères.</div>'
+ }).join('')||'<div id="empty">'+tr("Aucun torrent ne correspond à ces critères.")+'</div>'
 }
 function refresh(e){
  render()

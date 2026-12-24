@@ -22,7 +22,7 @@ function evaluateWarnings(list,now){
   const relevant=failures.filter((_,i)=>!primary||!stats[i].isBackup)
   const hard=relevant.find(k=>k==='auth'||k==='removed')
   if(hard){
-   warnings[t.hashString]={level:'red',message:hard==='auth'?'Un tracker refuse les identifiants.':'Un tracker indique que ce torrent est supprimé ou non enregistré.'}
+   warnings[t.hashString]={level:'red',message:hard==='auth'?tr("Un tracker refuse les identifiants."):tr("Un tracker indique que ce torrent est supprimé ou non enregistré.")}
    continue
   }
   if(!failures.every(k=>k==='offline'))continue
@@ -34,7 +34,7 @@ function evaluateWarnings(list,now){
   next.set(t.hashString,{signature,since,seen:now})
   // A stale timeout, even after three hours, is not a second failed attempt.
   if(now-since>=3*HOUR&&times.every(time=>time>since&&time>=now-HOUR)){
-   warnings[t.hashString]={level:'orange',message:'Tous les trackers sont injoignables depuis au moins 3 heures.'}
+   warnings[t.hashString]={level:'orange',message:tr("Tous les trackers sont injoignables depuis au moins 3 heures.")}
   }
  }
  outageHistory.clear()

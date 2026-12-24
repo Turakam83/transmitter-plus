@@ -25,7 +25,7 @@ button,select{cursor:pointer}button{justify-content:center;gap:6px}button:hover,
 small,footer,.meta,nav{color:var(--soft);font-size:12px}
 .stat strong{display:block;font-size:20px;margin-top:3px;white-space:nowrap;letter-spacing:-.4px}
 .stat strong span{font-size:12px;letter-spacing:0;font-weight:500}
-.spark{width:70px;height:32px;align-self:end}
+.spark{width:72px;min-width:32px;flex-shrink:1;height:32px;align-self:end}.stat{min-width:0}.stat small{white-space:nowrap}.stat strong{font-size:18px}
 .down{color:var(--blue)}.up{color:var(--mint)}
 nav{gap:20px;overflow:auto}nav button{white-space:nowrap;border:none;border-radius:0;background:none;color:var(--soft);font-weight:600;height:43px;padding:0;border-bottom:2px solid transparent}
 nav button.active{border-color:var(--mint);color:var(--mint)}
@@ -103,4 +103,4 @@ nav .active[data-tab]:not([data-tab="0"]){border-radius:7px 7px 0 0;padding-inli
 <section id="list" aria-label="Torrents"></section>
 <footer><span id="count" aria-live="polite"></span><span id="removeNote" role="status" aria-live="polite"></span></footer>
 </main><aside id="trackerTip" hidden role="tooltip"></aside>
-<script src="rpc.js"></script><script src="preferences.js"></script><script src="popup.js"></script></html>
+<script src="locale.js"></script><script src="rpc.js"></script><script src="preferences.js"></script><script src="popup.js"></script></html>

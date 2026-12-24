@@ -1,46 +1,51 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><title>Transmitter+ | Connexion</title>
-<style>
-*{box-sizing:border-box}body{color-scheme:dark;background:#101721;color:#eff4ff;font:15px/1.5 system-ui;margin:6vh auto;width:min(92%,540px)}
-form{border:1px solid #354050;border-radius:16px;padding:24px;background:#161e2a}h1{font-size:24px;margin:0 0 18px}
-input,button{padding:10px 12px;border:1px solid #546076;border-radius:8px;color:inherit;background:#101721;font:inherit}
-input:not([type=checkbox]){width:100%;margin-top:5px;min-width:0}label{display:block;font-weight:600}label+label{margin-top:16px}
-div{display:flex;align-items:baseline;gap:6px}button{cursor:pointer}button[type=submit]{width:100%;background:#53e4ba;color:#092922;font-weight:bold;border:0}button:disabled{opacity:.6}
-p,small{font-size:13px;font-weight:400;color:#b8c5d6}p{margin:6px 0 18px}strong{color:#53e4ba}input[type=checkbox]{accent-color:#53e4ba}
-
-output{--accent:#53e4ba;--bg:#10362f;display:grid;grid-template-columns:38px 1fr;gap:3px 14px;align-items:center;margin-bottom:18px;padding:18px;border:1px solid var(--accent);border-left-width:5px;border-radius:12px;background:var(--bg);scroll-margin:20px}
-output[hidden]{display:none}
-output.error{--accent:#ff9eaa;--bg:#411f2a}
-output.pending{--accent:#8fc9ff;--bg:#152f4c}
-output b{font-size:20px;line-height:1.25;color:var(--accent)}
-#symbol{grid-row:1/3;display:grid;place-items:center;background:var(--accent);border-radius:50%;height:38px;font:bold 24px system-ui;color:#101721}
-#detail{grid-column:2;overflow-wrap:anywhere}
-button.saved{color:#53e4ba;background:#10362f;border:1px solid #53e4ba}
-section{background:#161e2a;padding:20px;border-radius:16px;margin:16px 0;border:1px solid #354050}h2{font-size:18px;margin:0 0 12px}#colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:8px}#colors label{display:flex;align-items:center;justify-content:space-between;margin:0;gap:8px;overflow-wrap:anywhere}#colors input[type=color]{width:44px;min-width:44px;height:34px;padding:2px;cursor:pointer;margin:0}section p{margin-bottom:8px}</style>
-<h1>Transmitter<strong>+</strong></h1>
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Transmitter+ | Réglages</title><link rel="stylesheet" href="options.css"></head>
+<body>
+<header><div class="brand"><img src="icon.svg" width="32" height="32" alt="">Transmitter<strong>+</strong></div><div id="state" role="status"><i></i><span id="stateText">Non configuré</span></div></header>
+<div class="layout"><aside>
+<nav><a href="#connection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v7H4zM4 14h16v7H4zM7 6.5h2M7 17.5h2"/></svg><span>Connexion</span></a>
+<a href="#downloads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Téléchargements</span></a>
+<a href="#appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9M12 3v18M15 7v10M18 10v4"/></svg><span>Apparence</span></a>
+<a href="#alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3ZM12 9v5m0 3v.2"/></svg><span>Avertissements</span></a>
+<a href="#about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10v.5"/></svg><span>À propos</span></a></nav>
+<div class="lang"><label for="language"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20"/></svg><span>Langue</span></label>
+<select id="language"><option value="auto">Langue du navigateur</option><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="it">Italiano</option></select></div>
+<small class="version"></small></aside>
+<main>
+<section id="connection" ><h1>Connexion</h1>
 <output role="status" aria-live="polite" aria-atomic="true" hidden><span id="symbol" aria-hidden="true"></span><b id="headline"></b><span id="detail"></span></output>
 <form autocomplete="off">
-<label>URL du serveur Transmission<input type="url" required id="rpcUrl" placeholder="https://nas.example/transmission/" spellcheck="false"></label>
-<p>Tu peux reprendre l’URL de Transmitter avec ou sans /rpc à la fin.</p>
-<label>Nom d’utilisateur <small>(facultatif)</small><input id="username" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
-<label for="password">Mot de passe</label>
-<div><input type="password" id="password" autocomplete="off"><button type="button" id="show">Afficher</button></div>
+<article><h2>Serveur Transmission</h2>
+<label for="rpcUrl">URL du serveur</label><input type="url" required id="rpcUrl" placeholder="https://nas.example/transmission/" spellcheck="false">
+<p>Avec ou sans /rpc à la fin de l’adresse.</p>
+<div class="pair"><div><label for="username">Nom d’utilisateur</label><input id="username" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
+<div><label for="password">Mot de passe</label><div class="password"><input type="password" id="password" autocomplete="off"><button type="button" id="show">Afficher</button></div></div></div>
 <p id="hint">Utilise les identifiants de Transmission avec une adresse HTTPS.</p>
-<label><input type="checkbox" id="remember"> Se souvenir de moi sur cet appareil</label>
-<p>Sans cette option, le mot de passe reste en mémoire pour la session. Si tu la coches, le mot de passe chiffré et sa clé restent dans le même profil Firefox. Utilise cette option sur un appareil de confiance.</p>
-<label>Adresse web personnalisée <small>(facultative)</small><input type="url" id="webUrl" placeholder="https://nas.example/transmission/web/"></label>
-<p>Laisse ce champ vide pour ouvrir l’interface web de Transmission.</p>
-<button type="submit" disabled>Tester et enregistrer</button>
-</form>
-<section><h2>Ajout depuis Firefox</h2>
-<label><input type="checkbox" id="ask"> Demander le dossier de téléchargement à chaque ajout</label>
-<p>Par défaut, le clic droit sur un lien utilise le dossier de Transmission. Les chemins proposés sont ceux du serveur ou du conteneur Docker.</p>
-<h2>Suppression des torrents</h2>
-<label><input id="deleteFiles" type="checkbox" disabled> Supprimer aussi les fichiers du torrent sur le serveur</label>
-<p>Par défaut, les fichiers sont conservés. Si tu coches cette case, le deuxième clic sur la corbeille supprimera aussi les fichiers téléchargés. Cela peut affecter d’autres torrents qui utilisent les mêmes fichiers.</p>
-<p id="deleteStatus" role="status"></p>
-<h2>État des trackers</h2>
-<label><input id="warnings" type="checkbox" checked disabled> Afficher les avertissements des trackers</label>
-<p>Un triangle rouge indique un refus d’identifiants ou un torrent non enregistré. Un triangle orange signale que tous les trackers restent injoignables depuis au moins 3 heures. Aucune notification, aucun son.</p>
-<p id="warnStatus" role="status"></p>
-<h2>Couleurs des labels</h2><p id="colorNote">Les labels apparaîtront après connexion.</p><div id="colors"></div>
-<p id="prefStatus" role="status"></p></section><script src="rpc.js"></script><script src="options.js"></script><script src="preferences.js"></script><script src="customize.js"></script></html>
+<label class="switch"><span>Se souvenir de moi sur cet appareil</span><input type="checkbox" id="remember" ></label>
+<p>Le mot de passe reste en mémoire pour la session. Si tu actives cette option, le mot de passe chiffré et sa clé restent dans le même profil Firefox.</p>
+</article><article><label for="webUrl">Adresse web personnalisée (facultative)</label>
+<input type="url" id="webUrl" placeholder="https://nas.example/transmission/web/">
+<p>Laisse ce champ vide pour ouvrir l’interface web de Transmission.</p></article>
+<button type="submit" disabled>Tester et enregistrer</button></form></section>
+<section id="downloads" hidden><h1>Téléchargements</h1>
+<article><h2>Ajout depuis Firefox</h2><label class="switch"><span>Demander le dossier de téléchargement à chaque ajout</span><input type="checkbox" id="ask" disabled></label>
+<p>Sinon, Transmission utilise son dossier par défaut. Les chemins sont ceux du serveur ou du conteneur Docker.</p><small id="askStatus" role="status"></small></article>
+<article><h2>Suppression des torrents</h2><label class="switch"><span>Supprimer aussi les fichiers du torrent sur le serveur</span><input type="checkbox" id="deleteFiles" disabled></label>
+<p>Le deuxième clic sur la corbeille supprimera aussi les fichiers si cette option est activée. D’autres torrents peuvent utiliser les mêmes fichiers.</p>
+<small id="deleteStatus" role="status"></small></article></section>
+<section id="appearance" hidden><h1>Apparence</h1>
+<article><h2>Thème</h2><div class="themes"><button id="theme0" type="button" aria-pressed="false"><span class="preview"><i></i><i></i><i></i></span><span>Sombre</span></button><button id="theme1" type="button" aria-pressed="false"><span class="preview"><i></i><i></i><i></i></span><span>Clair</span></button></div></article>
+<article><h2>Couleurs des labels</h2><p id="colorNote">Les labels apparaîtront après connexion.</p><div id="colors"></div><small id="prefStatus" role="status"></small></article></section>
+<section id="alerts" hidden><h1>Avertissements</h1>
+<article><label class="switch"><span>Afficher les avertissements des trackers</span><input type="checkbox" id="warnings" checked disabled></label>
+<p>Aucune notification, aucun son. Survole le triangle pour connaître la raison.</p><small id="warnStatus" role="status"></small></article>
+<article><h2>Signification des symboles</h2><p class="legend red"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3ZM12 9v5m0 3v.2"/></svg><span>Identifiants refusés ou torrent non enregistré sur le tracker.</span></p><p class="legend orange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3ZM12 9v5m0 3v.2"/></svg><span>Tous les trackers sont injoignables depuis au moins trois heures.</span></p></article></section>
+<section id="about" hidden><h1>À propos</h1>
+<article><div class="brand"><img src="icon.svg" width="40" height="40" alt="">Transmitter<strong>+</strong></div>
+<p class="version"></p><p>Projet indépendant inspiré de Transmitter par Val Packett.</p>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/Turakam83/transmitter-plus">GitHub ↗</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/Turakam83/transmitter-plus/blob/main/LICENSE">MIT ↗</a></article>
+<article><h2>Assistance</h2><p>Masque les identifiants et les adresses privées avant de partager une capture.</p>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/Turakam83/transmitter-plus/issues/new">Signaler un problème ↗</a></article></section>
+</main></div>
+<script src="locale.js"></script><script src="rpc.js"></script><script src="options.js"></script><script src="preferences.js"></script><script src="customize.js"></script><script src="settings.js"></script></body></html>

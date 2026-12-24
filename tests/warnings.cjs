@@ -1,7 +1,10 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
 let enabled,calls=0
 const env={browser:{storage:{local:{get:async()=>({url:'https://demo.example',trackerWarningsEnabled:enabled})},onChanged:{addListener(){}}},alarms:{onAlarm:{addListener(){}},create(){}}},rpc:async()=>{calls++;return {torrents:[]}}}
+Object.assign(env,{window:env.window||{addEventListener(){}},document:env.document||{},localStorage:{getItem:()=>null}})
+env.browser.i18n={getUILanguage:()=>'fr-FR'}
 vm.createContext(env)
+vm.runInContext(fs.readFileSync('extension/locale.js','utf8'),env)
 vm.runInContext(fs.readFileSync('extension/warnings.js','utf8'),env)
 const start=500000
 function sample(time,msg='timeout',extra={}){

@@ -25,12 +25,25 @@ const env={URL,crypto,
   if(mode==='added')count++
   return {['torrent-'+mode]:{}}
  }}
+Object.assign(env,{window:env.window||{addEventListener(){}},document:env.document||{},localStorage:{getItem:()=>null}})
+env.browser.i18n={getUILanguage:()=>'fr-FR'}
 vm.createContext(env)
+vm.runInContext(fs.readFileSync('extension/locale.js','utf8'),env)
 for(const name of ['background','add'])vm.runInContext(fs.readFileSync('extension/'+name+'.js','utf8'),env)
 const send=()=>click({menuItemId:'sendTorrent',linkUrl:'https://demo.example/test.torrent'})
 const expire=()=>{assert.equal(timers.size,1);const fn=timers.get(timer);timers.clear();fn()}
 ;(async()=>{
  await env.badge()
+ const stats={downloadSpeed:6100000,uploadSpeed:200000}
+ env.recordRates(url,stats,1000)
+ env.recordRates(url,stats,61000)
+ assert.equal(env.getRates(url,301000).length,2)
+ assert.equal(env.getRates(url,301001).length,1)
+ assert.equal(env.getRates(url,301001)[0].dl,6.1)
+ assert.equal(env.getRates(url,301001)[0].ul,0.2)
+ assert.equal(env.getRates(url,361001).length,0)
+ env.recordRates(url+'other',stats,400000)
+ assert.equal(env.getRates(url,400000).length,0)
  assert.equal(paint.text,'94')
  await send()
  assert.equal(paint.text,'+1')

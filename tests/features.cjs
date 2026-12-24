@@ -7,7 +7,10 @@ const env={URL,crypto,browser:{runtime:{getURL:x=>x},storage:{local:{get:async()
  showAddFeedback(duplicate){assert.equal(duplicate,false)},rpc:async(u,m,args)=>{assert.equal(u,url);if(m==='torrent-add'){adds.push(args);return {'torrent-added':{}}}
  if(m==='session-get')return {'download-dir':'/default'}
  return {torrents:[{downloadDir:'/movies'},{downloadDir:'/movies'}]}}}
+Object.assign(env,{window:env.window||{addEventListener(){}},document:env.document||{},localStorage:{getItem:()=>null}})
+env.browser.i18n={getUILanguage:()=>'fr-FR'}
 vm.createContext(env)
+vm.runInContext(fs.readFileSync('extension/locale.js','utf8'),env)
 for(const name of ['preferences','add'])vm.runInContext(fs.readFileSync('extension/'+name+'.js','utf8'),env)
 ;(async()=>{
  const labels=['tv-sonarr','radarr','cross-seed',...Array.from({length:10},(_,i)=>'tag'+i)]

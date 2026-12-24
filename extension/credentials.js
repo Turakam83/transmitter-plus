@@ -31,7 +31,7 @@ async function getLogin(cfg){
   const {key,iv,bytes}=await vault('get')
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:scope(cfg)},key,bytes)
   return {...cfg,password:new TextDecoder().decode(plain)}
- }catch{throw Error('Saisis à nouveau ton mot de passe dans les réglages de Transmitter+.')}
+ }catch{throw Error(tr("Saisis à nouveau ton mot de passe dans les réglages de Transmitter+."))}
 }
 async function saveConnection(url,webUrl,username,password,remember){
  const cfg={url,webUrl,username,remember:!!(username&&remember),loginId:crypto.randomUUID()}

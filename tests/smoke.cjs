@@ -5,8 +5,8 @@ let opened=0
 const calls=[],events={},els={},prefs={}
 const el=id=>els[id]??={setAttribute(){},focus(){},value:'',selectedIndex:0,classList:{toggle(key,on){this[key]=on}},add(){},replaceChildren(){},insertAdjacentHTML(){}}
 const env={URL,AbortController,setTimeout,clearTimeout,setInterval(){},Option:function(){},window:{innerWidth:780,innerHeight:560,addEventListener(){}},
- document:{getElementById:el,querySelector:el,body:el('body'),addEventListener:(k,f)=>events[k]=f},
- browser:{runtime:{openOptionsPage(){opened++}},storage:{local:{get:async()=>({url,...prefs}),set:async v=>Object.assign(prefs,v)}},extension:{getBackgroundPage:()=>({badge:async()=>1,trackerWarnings:async()=>({})})}},
+ document:{getElementById:el,querySelector:el,documentElement:{},body:{...el('body'),querySelectorAll:()=>[]},addEventListener:(k,f)=>events[k]=f},
+ browser:{runtime:{openOptionsPage(){opened++}},storage:{local:{get:async()=>({url,...prefs}),set:async v=>Object.assign(prefs,v)}},extension:{getBackgroundPage:()=>({getRates:()=>[{time:Date.now()-60000,dl:0,ul:0},{time:Date.now(),dl:6.1,ul:0.2}],badge:async()=>1,trackerWarnings:async()=>({})})}},
  async fetch(target,opts){
   assert.equal(target,url)
   const msg=JSON.parse(opts.body)
@@ -15,7 +15,10 @@ const env={URL,AbortController,setTimeout,clearTimeout,setInterval(){},Option:fu
   const torrent={name:'<test>',status:6,labels:['<unsafe>'],uploadRatio:1.9,rateUpload:50,rateDownload:0,totalSize:1e9,percentDone:1,hashString:hash,trackers:[{announce:'https://demo.example/private-key'},{announce:'udp://backup.example:123/hidden-token'},{announce:'https://demo.example/private-key'}]}
   return {ok:true,json:async()=>({result:'success',arguments:{torrents:[torrent]}})}
  }}
+Object.assign(env,{window:env.window||{addEventListener(){}},document:env.document||{},localStorage:{getItem:()=>null}})
+env.browser.i18n={getUILanguage:()=>'fr-FR'}
 vm.createContext(env)
+vm.runInContext(fs.readFileSync('extension/locale.js','utf8'),env)
 for(const name of ['background.js','options.js','rpc.js','popup.js'])new vm.Script(read(name))
 vm.runInContext(read('rpc.js')+'\n'+read('preferences.js')+'\n'+read('popup.js'),env)
 const tick=()=>new Promise(r=>setImmediate(r))
@@ -35,6 +38,9 @@ const tick=()=>new Promise(r=>setImmediate(r))
  assert.equal(env.webAddress({url:'https://nas.example/api'}),null)
  assert.throws(()=>env.webAddress({url,webUrl:'javascript:void(0)'}))
  assert.equal(el('badge').textContent,1)
+ assert.equal(el('stats').innerHTML.match(/class="spark"/g).length,2)
+ assert(el('stats').innerHTML.includes('6,1')&&el('stats').innerHTML.includes('0,2'))
+ assert(!el('stats').innerHTML.includes('NaN'))
  const html=el('list').innerHTML
  assert(html.includes('demo.example')&&html.includes('&lt;test&gt;')&&!html.includes('private-key')&&!html.includes('<unsafe>'))
  assert(html.includes('demo.example +1')&&html.includes('data-tracker="0"'))
