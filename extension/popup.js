@@ -34,14 +34,14 @@ function hideTrackers(){
 }
 function showTrackers(el,lock=false){
  const hosts=data[Number(el.dataset.tracker)]?.hosts
- if(!hosts?.length)return
+ if(!hosts||hosts.length<2)return
  if(anchor===el&&pinned&&lock)return hideTrackers()
  if(pinned&&!lock)return
  hideTrackers()
  anchor=el
  pinned=lock
  el.setAttribute('aria-expanded','true')
- tip.innerHTML='<b>'+hosts.length+(hosts.length===1?' domaine de tracker':' domaines de trackers')+'</b>'+hosts.map(escapeHTML).join('<br>')
+ tip.innerHTML='<b>'+hosts.length+' domaines de trackers'+'</b>'+hosts.map(escapeHTML).join('<br>')
  tip.hidden=false
  tip.scrollTop=0
  const r=el.getBoundingClientRect()
@@ -165,7 +165,7 @@ function render(){
  const eta=t.eta
  const tagColor=['light-dark(#6742b7,#beabff)','light-dark(#915000,#ffbf73)','var(--mint)','var(--blue)'][({sonarr:0,radarr:1,'cross-seed':2})[tag.toLowerCase()]??3]
  return `<article class="row"><div class="info"><div class="line"><span class="name" title="${name}">${name}</span><b class="${color}">${t.pct}%</b></div>
- <div class="meta"><span class="tag" style="color:${tagColor}">${tag}</span><span class="tracker" ${t.hosts.length?'role="button" tabindex="0" aria-expanded="false" aria-controls="trackerTip" data-tracker="'+data.indexOf(t)+'"':''}>${globe}${host}</span><span>Ratio <b>${t.ratio===-2?"∞":t.ratio<0?"N/D":fmt(t.ratio,2)}</b></span><span class="size">${fmt(t.size)} Go</span></div>
+ <div class="meta"><span class="tag" style="color:${tagColor}">${tag}</span><span class="tracker" ${t.hosts.length>1?'role="button" tabindex="0" aria-expanded="false" aria-controls="trackerTip" data-tracker="'+data.indexOf(t)+'"':''}>${globe}${host}</span><span>Ratio <b>${t.ratio===-2?"∞":t.ratio<0?"N/D":fmt(t.ratio,2)}</b></span><span class="size">${fmt(t.size)} Go</span></div>
  <div class="track ${color}"><div style="width:${t.pct}%"></div></div></div>
  <div class="rate ${color}">${rate}<small>${st===1&&eta<0?'Estimation…':st===1?'Reste '+(eta>=60?Math.ceil(eta/60)+' min':eta+' s'):st===3?'Suspendu':t.ul?'En partage':'En attente'}</small></div>
  <div class="actions"><button class="square" data-id="${data.indexOf(t)}" title="${action}" aria-label="${action} ${name}">${icon(t.paused?'M6 4l13 8-13 8Z':'M8 5v14M16 5v14')}</button><button class="square remove" data-id="${data.indexOf(t)}" data-name="${name}" title="Retirer le torrent" aria-label="Retirer le torrent ${name}">${trash}</button></div></article>`

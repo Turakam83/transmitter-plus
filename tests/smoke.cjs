@@ -31,6 +31,16 @@ const tick=()=>new Promise(r=>setImmediate(r))
  const html=el('list').innerHTML
  assert(html.includes('demo.example')&&html.includes('&lt;test&gt;')&&!html.includes('private-key')&&!html.includes('<unsafe>'))
  assert(html.includes('demo.example +1')&&html.includes('data-tracker="0"'))
+ const multi=vm.runInContext('data[0].hosts',env)
+ for(const single of [[],['demo.example']]){
+  env.sample=single
+  vm.runInContext('data[0].hosts=sample;render()',env)
+  assert(!el('list').innerHTML.includes('data-tracker='))
+  assert(!el('list').innerHTML.includes('aria-controls="trackerTip"'))
+  assert(el('list').innerHTML.includes(single.length?'demo.example':'Aucun tracker'))
+ }
+ env.sample=multi
+ vm.runInContext('data[0].hosts=sample;render()',env)
  const tr={dataset:{tracker:'0'},closest(){return this},contains(x){return x===this},setAttribute(){},getBoundingClientRect(){return {left:650,top:460,bottom:480}}}
  const tip=el('trackerTip')
  Object.assign(tip,{offsetWidth:220,offsetHeight:100,style:{},contains:()=>false})
