@@ -62,3 +62,35 @@ warningSwitch.onchange=async()=>{
   field('warnStatus').textContent='Enregistrement impossible.'
  }finally{warningSwitch.disabled=false}
 }
+
+const deleteBox=field('deleteFiles')
+const deleteStatus=field('deleteStatus')
+const deletionKeys=['url','username','fileRemoval']
+let deletionScope
+async function syncDeletion(){
+ deleteBox.disabled=true
+ deletionScope=await browser.storage.local.get(deletionKeys)
+ deleteBox.checked=removesFiles(deletionScope)
+ deleteBox.disabled=!deletionScope.url
+ deleteStatus.style.color=deleteBox.checked?'#ff9eaa':''
+ deleteStatus.textContent=!deletionScope.url?'Configure d’abord ton serveur.':deleteBox.checked?'Suppression des fichiers activée pour ce serveur et ce compte.':'Les fichiers resteront sur le serveur.'
+}
+deleteBox.onchange=async()=>{
+ deleteBox.disabled=true
+ const enabled=deleteBox.checked
+ const scope=deletionScope
+ try{
+  const {url,username}=await browser.storage.local.get(deletionKeys)
+  if(!url||url!==scope.url||username!==scope.username)return await syncDeletion()
+  await browser.storage.local.set({fileRemoval:{enabled,url,username:username||''}})
+  await syncDeletion()
+ }catch{
+  deleteBox.checked=removesFiles(scope)
+  deleteBox.disabled=false
+  deleteStatus.textContent='Impossible d’enregistrer ce réglage.'
+ }
+}
+browser.storage.onChanged.addListener(changes=>{
+ if(deletionKeys.some(k=>changes[k]))syncDeletion()
+})
+syncDeletion()

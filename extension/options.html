@@ -34,6 +34,10 @@ section{background:#161e2a;padding:20px;border-radius:16px;margin:16px 0;border:
 <section><h2>Ajout depuis Firefox</h2>
 <label><input type="checkbox" id="ask"> Demander le dossier de téléchargement à chaque ajout</label>
 <p>Par défaut, le clic droit sur un lien utilise le dossier de Transmission. Les chemins proposés sont ceux du serveur ou du conteneur Docker.</p>
+<h2>Suppression des torrents</h2>
+<label><input id="deleteFiles" type="checkbox" disabled> Supprimer aussi les fichiers du torrent sur le serveur</label>
+<p>Par défaut, les fichiers sont conservés. Si tu coches cette case, le deuxième clic sur la corbeille supprimera aussi les fichiers téléchargés. Cela peut affecter d’autres torrents qui utilisent les mêmes fichiers.</p>
+<p id="deleteStatus" role="status"></p>
 <h2>État des trackers</h2>
 <label><input id="warnings" type="checkbox" checked disabled> Afficher les avertissements des trackers</label>
 <p>Un triangle rouge indique un refus d’identifiants ou un torrent non enregistré. Un triangle orange signale que tous les trackers restent injoignables depuis au moins 3 heures. Aucune notification, aucun son.</p>

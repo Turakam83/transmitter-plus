@@ -20,3 +20,8 @@ function chip(tag,colors){
  return 'background:'+hex+';color:'+ink
 }
 function prefKey(url,kind){return kind+':'+url}
+
+function removesFiles(settings){
+ const rule=settings.fileRemoval
+ return !!settings.url&&rule?.enabled===true&&rule.url===settings.url&&rule.username===(settings.username||'')
+}

@@ -87,16 +87,30 @@ function notice(msg){
  $('tabs').replaceChildren()
  $('badge').textContent='!'
 }
-async function load(method,t){
+function removeLabel(){
+ return removesFiles(cfg)?'Supprimer le torrent et ses fichiers':'Retirer le torrent en conservant les fichiers'
+}
+function removalNote(confirming=false){
+ const danger=removesFiles(cfg)
+ $('removeNote').className=danger?'danger':''
+ $('removeNote').textContent=confirming
+  ?(danger?'Un autre clic supprimera le torrent ET ses fichiers':'Un autre clic retirera le torrent sans toucher aux fichiers')
+  :(danger?'Suppression des fichiers activée':'')
+}
+async function load(method,t,deleteFiles=false){
  if(busy||pending||!cfg.url)return
  busy=true
  $('reload').disabled=true
  $('list').inert=true
  try{
   if(method){
-   const current=await browser.storage.local.get('url')
+   const current=await browser.storage.local.get(['url','username','loginId','fileRemoval'])
    if(current.url!==cfg.url)throw Error('Serveur modifié. Rouvre la fenêtre.')
-   await mutate(cfg.url,method,t.hash)
+   if(method==='torrent-remove'&&(current.loginId!==cfg.loginId||current.username!==cfg.username||removesFiles(current)!==deleteFiles)){
+    $('removeNote').textContent='Réglages modifiés. Rouvre Transmitter+.'
+    return
+   }
+   await mutate(cfg.url,method,t.hash,deleteFiles)
   }
   const [rows,count]=await Promise.all([torrents(cfg.url,bg),bg.badge()])
   const colorKey=prefKey(cfg.url,'colors'),filterKey=prefKey(cfg.url,'filters')
@@ -126,7 +140,7 @@ async function load(method,t){
  }catch(err){notice(err.message)}
  finally{$('reload').disabled=false;busy=false;$('list').inert=false}
 }
-browser.storage.local.get(['url','webUrl','flood','light']).then(settings=>{
+browser.storage.local.get(['url','webUrl','flood','light','username','loginId','fileRemoval']).then(settings=>{
  cfg=settings
  document.body.classList.toggle('light',!!cfg.light)
  $('theme').onclick=()=>browser.storage.local.set({light:document.body.classList.toggle('light')})
@@ -147,22 +161,25 @@ function cancelRemoval(){
  clearTimeout(timer)
  button.classList.remove('confirm')
  button.innerHTML=trash
- button.title='Retirer le torrent'
+ button.title=removeLabel()
+ removalNote()
  button.setAttribute('aria-label',button.title+' '+button.dataset.name)
  pending=null
 }
 function requestRemoval(button,t){
  if(pending?.button===button && pending.t===t && Date.now()<pending.until){
+  const deleteFiles=pending.deleteFiles
   cancelRemoval()
-  load('torrent-remove',t)
+  load('torrent-remove',t,deleteFiles)
   return
  }
  cancelRemoval()
  button.classList.add('confirm')
  button.textContent='?'
- button.title='Confirmer le retrait du torrent en conservant les fichiers'
+ removalNote(true)
+ button.title=removeLabel()
  button.setAttribute('aria-label',button.title+' '+t.name)
- pending={button,t,until:Date.now()+5000,timer:setTimeout(cancelRemoval,5000)}
+ pending={button,t,deleteFiles:removesFiles(cfg),until:Date.now()+5000,timer:setTimeout(cancelRemoval,5000)}
 }
 document.addEventListener('click',e=>{
  if(anchor&&!anchor.contains(e.target)&&!tip.contains(e.target))hideTrackers()
@@ -217,6 +234,7 @@ function highlightFilters(){
  $('clearFilters').disabled=tab===0&&!Object.values(fields).some(Boolean)
 }
 function render(){
+ removalNote()
  highlightFilters()
  drawSort()
  hideTrackers()
@@ -242,7 +260,7 @@ function render(){
  <div class="meta"><div class="chips">${chips}</div><span class="tracker" ${t.hosts.length>1?'role="button" tabindex="0" aria-expanded="false" aria-controls="trackerTip" data-tracker="'+data.indexOf(t)+'"':''}>${globe}${host}</span>${warning}<span>Ratio <b>${t.ratio===-2?"∞":t.ratio<0?"N/D":fmt(t.ratio,2)}</b></span><span class="size">${fmt(t.size)} Go</span></div>
  <div class="track ${color}"><div style="width:${t.pct}%"></div></div></div>
  <div class="rate ${color}">${rate}<small>${st===1&&eta<0?'Estimation…':st===1?'Reste '+(eta>=60?Math.ceil(eta/60)+' min':eta+' s'):st===3?'Suspendu':t.ul?'En partage':'En attente'}</small></div>
- <div class="actions"><button class="square" data-id="${data.indexOf(t)}" title="${action}" aria-label="${action} ${name}">${icon(t.paused?'M6 4l13 8-13 8Z':'M8 5v14M16 5v14')}</button><button class="square remove" data-id="${data.indexOf(t)}" data-name="${name}" title="Retirer le torrent" aria-label="Retirer le torrent ${name}">${trash}</button></div></article>`
+ <div class="actions"><button class="square" data-id="${data.indexOf(t)}" title="${action}" aria-label="${action} ${name}">${icon(t.paused?'M6 4l13 8-13 8Z':'M8 5v14M16 5v14')}</button><button class="square remove${removesFiles(cfg)?' destructive':''}" data-id="${data.indexOf(t)}" data-name="${name}" title="${removeLabel()}" aria-label="${removeLabel()} ${name}">${trash}</button></div></article>`
  }).join('')||'<div id="empty">Aucun torrent ne correspond à ces critères.</div>'
 }
 function refresh(e){

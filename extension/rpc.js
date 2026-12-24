@@ -48,10 +48,10 @@ async function rpc(url,method,args={},retry=true,login){
   return json.arguments
  }finally{clearTimeout(timer)}
 }
-function mutate(url,method,hash){
+function mutate(url,method,hash,deleteFiles=false){
  if(!['torrent-start','torrent-stop','torrent-remove'].includes(method)||!/^[a-f0-9]{40}$/i.test(hash)||typeof hash!=='string')throw Error('Cible invalide.')
  const args={ids:[hash]}
- if(method==='torrent-remove')args['delete-local-data']=false
+ if(method==='torrent-remove')args['delete-local-data']=deleteFiles===true
  return rpc(url,method,args)
 }
 function normalize(t){

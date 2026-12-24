@@ -76,6 +76,32 @@ const tick=()=>new Promise(r=>setImmediate(r))
  assert.deepEqual(calls[1],{method:'torrent-remove',arguments:{ids:[hash],'delete-local-data':false}})
  assert.equal(calls[2].method,'torrent-get')
  assert.throws(()=>env.mutate(url,'torrent-remove',''))
+ assert(!read('options.html').match(/id="deleteFiles"[^>]*checked/))
+ const rule={url,username:'',enabled:true}
+ assert.equal(env.removesFiles({url,fileRemoval:{...rule,enabled:'true'}}),false)
+ assert.equal(env.removesFiles({url,username:'other',fileRemoval:rule}),false)
+ assert.equal(env.removesFiles({url:url+'/other',fileRemoval:rule}),false)
+ prefs.fileRemoval=rule
+ env.rule=rule
+ vm.runInContext('cfg.fileRemoval=rule;render()',env)
+ assert.match(el('list').innerHTML,/remove destructive/)
+ click()
+ assert.match(el('removeNote').textContent,/ET ses fichiers/)
+ assert.equal(calls.length,3)
+ events.keydown({key:'Escape'})
+ assert.equal(calls.length,3)
+ click()
+ prefs.fileRemoval={...rule,enabled:false}
+ click();await tick()
+ assert.equal(calls.length,3)
+ prefs.fileRemoval=rule
+ click();click();await tick()
+ assert.deepEqual(calls[3],{method:'torrent-remove',arguments:{ids:[hash],'delete-local-data':true}})
+ assert.equal(calls[4].method,'torrent-get')
+ prefs.fileRemoval={...rule,enabled:false}
+ vm.runInContext('cfg.fileRemoval=undefined;render()',env)
+ click();click();await tick()
+ assert.deepEqual(calls[5],{method:'torrent-remove',arguments:{ids:[hash],'delete-local-data':false}})
  for(const method of ['torrent-stop','torrent-start'])await env.mutate(url,method,hash)
  assert.deepEqual(calls.slice(-2).map(c=>c.method),['torrent-stop','torrent-start'])
  el('tabs').onclick({target:{dataset:{tab:'2'}}})

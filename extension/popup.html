@@ -81,6 +81,10 @@ nav .active[data-tab]:not([data-tab="0"]){border-radius:7px 7px 0 0;padding-inli
 #orderMenu{position:absolute;top:calc(100% + 5px);right:0;z-index:25;width:100%;padding:4px;background:var(--field);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 18px #0005}
 #orderMenu button{width:100%;justify-content:flex-start;border:0;color:var(--text);font-weight:400}
 #orderMenu button[aria-pressed=true]{color:var(--mint);font-weight:600}
+
+.row .remove.destructive,#removeNote.danger{color:light-dark(#a50e29,#ff9eaa)}
+#removeNote{font-weight:600}
+#removeNote.danger{background:#ff48661c;padding:4px 8px;border-radius:6px}
 </style>
 <main>
 <header><div class="brand"><div class="logo"><span id="badge" title="Torrents actifs">…</span></div><span>Transmitter<em>+</em></span></div><button id="transmission">Transmission</button><button id="reload" class="square" title="Actualiser" aria-label="Actualiser"></button><button id="theme" class="square" title="Changer de thème" aria-label="Changer de thème"></button></header>
@@ -95,6 +99,6 @@ nav .active[data-tab]:not([data-tab="0"]){border-radius:7px 7px 0 0;padding-inli
 <div id="orderMenu" hidden></div></div>
 <button type="button" class="square" id="clearFilters" title="Réinitialiser les filtres et le tri" aria-label="Réinitialiser les filtres et le tri" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M7 4h14l-6 7m-2 2v7l-4-2v-6L3 5"/></svg></button></form>
 <section id="list" aria-label="Torrents"></section>
-<footer><span id="count" aria-live="polite"></span><span><button id="options">Réglages</button></span></footer>
+<footer><span id="count" aria-live="polite"></span><span id="removeNote" role="status" aria-live="polite"></span><span><button id="options">Réglages</button></span></footer>
 </main><aside id="trackerTip" hidden role="tooltip"></aside>
 <script src="rpc.js"></script><script src="preferences.js"></script><script src="popup.js"></script></html>
