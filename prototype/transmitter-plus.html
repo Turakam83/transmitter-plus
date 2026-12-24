@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transmitter+ | Maquette Firefox</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--page:#0c1017;--panel:#161c26;--line:#303846;--text:#f1f5fc;--soft:#aab6c9;--mint:#53e4ba;--blue:#77b7ff;--field:#202835}
+.light{color-scheme:light;--page:#e1e7ee;--panel:#fff;--line:#dce1e8;--text:#152942;--soft:#50647a;--mint:#007659;--blue:#175cb5;--field:#f1f5f9}
+body{margin:0;background:var(--page);color:var(--text);font:13px 'Segoe UI',system-ui,sans-serif;display:grid;place-items:center;min-height:100dvh;font-variant-numeric:tabular-nums}
+main{width:min(780px,100vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 25px 70px #0004;overflow:hidden}
+header,footer,nav,form,.row,.meta,.line,button,.brand,.stats,.stat{display:flex;align-items:center}
+header,footer,nav,form,.row,.stats{padding:0 20px;gap:12px}
+header{height:64px}.brand{gap:15px;font-size:19px;letter-spacing:-.6px;font-weight:700;margin-right:auto}
+.logo{background:#53e4ba;color:#092922;width:32px;height:32px;position:relative;display:grid;place-items:center;border-radius:10px}
+.logo svg{width:24px;height:24px;stroke-width:2.5}
+#badge{position:absolute;background:var(--text);color:var(--panel);top:-7px;right:-10px;border:2px solid var(--panel);font:bold 11px/16px system-ui;border-radius:7px;padding:0 4px;letter-spacing:0}
+svg{width:17px;height:17px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+em{font-style:normal;color:var(--mint)}
+button,input,select{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:8px;min-height:33px;padding:0 10px;min-width:0}
+button,select{cursor:pointer}button{justify-content:center;gap:6px}button:hover,select:hover{border-color:var(--mint)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.stats{border-block:1px solid var(--line);background:linear-gradient(110deg,#568fff0b,#53e4ba09);padding-block:14px;gap:0}
+.stat{flex:1;justify-content:space-between;padding-inline:16px;gap:6px}
+.stat:first-child{padding-left:0}.stat:last-child{padding-right:0}
+.stat+.stat{border-left:1px solid var(--line)}
+small,footer,.meta,nav{color:var(--soft);font-size:12px}
+.stat strong{display:block;font-size:20px;margin-top:3px;white-space:nowrap;letter-spacing:-.4px}
+.stat strong span{font-size:12px;letter-spacing:0;font-weight:500}
+.spark{width:70px;height:32px;align-self:end}
+.down{color:var(--blue)}.up{color:var(--mint)}
+nav{gap:20px;overflow:auto}nav button{white-space:nowrap;border:none;border-radius:0;background:none;color:var(--soft);font-weight:600;height:43px;padding:0;border-bottom:2px solid transparent}
+nav button.active{border-color:var(--mint);color:var(--mint)}
+form{gap:8px;padding-bottom:13px;border-bottom:1px solid var(--line)}
+label{position:relative;flex:1;min-width:0}label svg{position:absolute;top:8px;left:10px;color:var(--soft)}
+input{padding-left:34px;width:100%}input::placeholder{color:var(--soft)}
+select{font-size:12px;padding:0 5px}
+#list{height:320px;overflow:auto;scrollbar-color:var(--line) transparent;scrollbar-width:thin}
+.row{height:80px;border-bottom:1px solid var(--line);gap:14px}
+.row:hover{background:#8aaaff08}
+.info{flex:1;min-width:0}.line{gap:10px;justify-content:space-between}
+.name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600}
+.meta{gap:12px;margin:7px 0 9px;white-space:nowrap}.meta b{color:var(--text);font-weight:600}
+.tag{background:color-mix(in srgb,currentColor 12%,transparent);padding:2px 7px;border-radius:5px;font-weight:600;font-size:11px}
+.tracker{overflow:hidden;text-overflow:ellipsis}.tracker svg{width:13px;height:13px;margin-right:4px}
+.track{height:3px;border-radius:6px;background:var(--line);overflow:hidden}.track div{background:currentColor;height:100%}
+.rate{text-align:right;font-weight:600;width:93px}.rate small{font-weight:400;display:block;margin-top:5px}
+.square{padding:0;width:33px}.row button{background:transparent;color:var(--soft)}
+footer{height:40px;justify-content:space-between;background:#8881}footer button{border:none;background:none;color:var(--mint);padding:0}
+#empty{text-align:center;padding:80px 10px;color:var(--soft)}
+dialog{background:var(--panel);color:var(--text);width:min(360px,92vw);border:1px solid var(--line);border-radius:14px;padding:22px;line-height:1.6}dialog::backdrop{background:#03060bb0}dialog b{font-size:17px}
+@media(max-width:700px){.spark,.size{display:none}.stat{padding-inline:9px}header,footer,nav,form,.row,.stats{padding-inline:12px}nav{gap:13px}form{flex-wrap:wrap}label{flex-basis:100%}select{flex:1}.meta{gap:7px}.row{gap:8px}}
+@media(max-width:530px){.stat strong{font-size:16px}.stat small,footer{font-size:10px}.stat{padding-inline:6px}.stats{display:grid;grid-template-columns:repeat(4,1fr)}.row{position:relative;height:96px;padding-right:52px}.row button{position:absolute;right:9px}.rate{position:absolute;bottom:9px;left:12px;display:flex;width:auto;font-size:11px;gap:10px}.rate small{margin:0;font-size:11px}.info{margin-bottom:20px}.meta{font-size:11px}.brand{font-size:16px}nav{gap:12px}nav button{font-size:11px}#list{height:288px}.stat strong span{display:block;font-size:10px}.stat{align-items:flex-start}header{gap:7px}footer{gap:3px}}
+</style>
+<main>
+<header><div class="brand"><div class="logo"><span id="badge" title="Torrents actifs">94</span></div><span>Transmitter<em>+</em></span></div><button id="flood">Flood</button><button id="theme" class="square" title="Changer de thème" aria-label="Changer de thème"></button></header>
+<section class="stats" id="stats"></section>
+<nav id="tabs" aria-label="État"></nav>
+<form id="filters"><label id="searchBox"><input id="query" type="search" aria-label="Rechercher" placeholder="Rechercher un torrent…"></label>
+<select id="labels" aria-label="Label"><option value="">Tous les labels</option></select>
+<select id="hosts" aria-label="Tracker"><option value="">Tous les trackers</option></select>
+<select id="order" aria-label="Trier par"><option>Plus récents</option><option>Ratio décroissant</option><option>Taille décroissante</option><option>Nom A à Z</option></select></form>
+<section id="list" aria-label="Torrents"></section>
+<footer><span id="count" aria-live="polite"></span><button id="reset">Réinitialiser les filtres</button><span>Démo locale</span></footer>
+</main>
+<dialog id="dialog"><b>Ouvrir Flood</b><p>Dans l’extension, ce raccourci ouvrira l’adresse de Flood configurée dans tes paramètres. Cette maquette fonctionne hors connexion.</p><button id="closeDialog">Fermer</button></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
+const arrows='M7 4v16m-5-5 5 5 5-5M17 20V4m-5 5 5-5 5 5'
+document.querySelector('.logo').insertAdjacentHTML('afterbegin',icon(arrows))
+$('theme').innerHTML=icon('M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1')
+$('theme').onclick=()=>document.body.classList.toggle('light')
+$('flood').innerHTML+=icon('M14 4h6v6m0-6L10 14M9 5H4v15h15v-5')
+$('flood').onclick=()=>$('dialog').showModal()
+$('closeDialog').onclick=()=>$('dialog').close()
+$('searchBox').insertAdjacentHTML('afterbegin',icon('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6'))
+const globe=icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20')
+const tags=['Sonarr','Radarr','Cross-Seed','Linux']
+const domains=['atlas.example','nova.example','orbit.example']
+const titles=['Les Horizons','Planète bleue','Sommets','Ubuntu Desktop','Grand Large','Les Archives','Orbite','Debian Live','La Traversée','Lumières du Nord','Atlas sauvage','Fedora Workstation']
+const data=Array.from({length:98},(_,i)=>{
+ const tag=i%4, n=Math.floor(i/12)+1
+ const suffix=['S01E'+String(n).padStart(2,'0')+'.FRENCH.1080p.WEB.mkv','Vol.'+n+'.MULTi.2160p.HDR.mkv','Part.'+n+'.VOSTFR.1080p.mkv','x86_64.build'+n+'.iso'][tag]
+ return {i,name:titles[i%12].replaceAll(' ','.')+'.'+suffix,tag,host:domains[(i+Math.floor(i/4))%3],ratio:[.38,2.47,1.82,.12][i]??(i*37%551)/100,size:[1.8,24.6,4.2,5.9][i]??(10+i*43%275)/10,pct:({0:67,3:42,6:86})[i]??100,paused:i>=94,dl:({0:12.4,3:8.6,6:11.4})[i]||0,ul:i<12?(i*7%16)/10:0}
+})
+tags.forEach(t=>$('labels').add(new Option(t,t)))
+domains.forEach(t=>$('hosts').add(new Option(t,t)))
+const fmt=(x,n=1)=>x.toFixed(n).replace('.',',')
+const status=t=>t.paused?3:t.pct<100?1:2
+let tab=0
+function spark(k){
+ const path=k===0?'M0 26 6 23 10 24 16 15 21 20 27 9 32 13 38 11 43 23 49 17 55 18 61 5 66 12 71 8':'M0 25 6 21 10 23 15 17 21 22 26 15 32 18 38 7 43 11 49 8 55 19 61 16 66 20 71 11'
+ return '<svg class="spark" aria-hidden="true" viewBox="0 0 72 32"><path d="'+path+' L71 32H0Z" fill="currentColor" opacity=".12" stroke="none"/><path d="'+path+'"/></svg>'
+}
+function render(){
+ const counts=[data.length,...[1,2,3].map(s=>data.filter(t=>status(t)===s).length)]
+ $('badge').textContent=counts[1]+counts[2]
+ const total=k=>fmt(data.reduce((s,t)=>s+(t.paused?0:t[k]),0))
+ $('stats').innerHTML=['Réception','Envoi','Téléchargement','En partage'].map((l,i)=>'<div class="stat '+(['down','up','',''][i])+'"><div><small>'+l+'</small><strong>'+([total('dl'),total('ul'),counts[1],counts[2]][i])+(i<2?' <span>Mo/s</span>':'')+'</strong></div>'+(i<2?spark(i):'')+'</div>').join('')
+ $('tabs').innerHTML=['Tous','En cours','En partage','En pause'].map((s,i)=>'<button data-tab="'+i+'" aria-pressed="'+(tab===i)+'" class="'+(tab===i?'active':'')+'">'+s+' · '+counts[i]+'</button>').join('')
+ const q=$('query').value.toLowerCase().trim()
+ const rows=data.filter(t=>(!tab||status(t)===tab)&&(!$('labels').value||tags[t.tag]===$('labels').value)&&(!$('hosts').value||t.host===$('hosts').value)&&[t.name,t.host,tags[t.tag]].join(' ').toLowerCase().replaceAll('.',' ').includes(q.replaceAll('.',' ')))
+ rows.sort([(a,b)=>a.i-b.i,(a,b)=>b.ratio-a.ratio,(a,b)=>b.size-a.size,(a,b)=>a.name.localeCompare(b.name,'fr')][$('order').selectedIndex])
+ $('count').textContent=rows.length+' torrent'+(rows.length===1?'':'s')+' sur '+data.length
+ $('list').innerHTML=rows.map(t=>{
+ const st=status(t),color=['','down','up',''][st],action=t.paused?'Reprendre':'Mettre en pause'
+ const rate=st===3?'En pause':st===1?'↓ '+fmt(t.dl)+' Mo/s':t.ul?'↑ '+fmt(t.ul)+' Mo/s':'En partage'
+ const eta=t.dl&&Math.ceil(t.size*1000*(1-t.pct/100)/t.dl)
+ const tagColor=['light-dark(#6742b7,#beabff)','light-dark(#915000,#ffbf73)','var(--mint)','var(--blue)'][t.tag]
+ return `<article class="row"><div class="info"><div class="line"><span class="name" title="${t.name}">${t.name}</span><b class="${color}">${t.pct}%</b></div>
+ <div class="meta"><span class="tag" style="color:${tagColor}">${tags[t.tag]}</span><span class="tracker">${globe}${t.host}</span><span>Ratio <b>${fmt(t.ratio,2)}</b></span><span class="size">${fmt(t.size)} Go</span></div>
+ <div class="track ${color}"><div style="width:${t.pct}%"></div></div></div>
+ <div class="rate ${color}">${rate}<small>${st===1?'Reste '+(eta>=60?Math.ceil(eta/60)+' min':eta+' s'):st===3?'Suspendu':t.ul?'En partage':'En attente'}</small></div>
+ <button class="square" data-id="${t.i}" title="${action}" aria-label="${action} ${t.name}">${icon(t.paused?'M6 4l13 8-13 8Z':'M8 5v14M16 5v14')}</button></article>`
+ }).join('')||'<div id="empty">Aucun torrent ne correspond à ces critères.</div>'
+}
+function refresh(){render();$('list').scrollTop=0}
+$('tabs').onclick=e=>{if(e.target.dataset.tab!==undefined){tab=Number(e.target.dataset.tab);refresh()}}
+$('filters').oninput=refresh
+$('filters').onsubmit=e=>e.preventDefault()
+$('reset').onclick=()=>{$('filters').reset();tab=0;refresh()}
+$('list').onclick=e=>{const btn=e.target.closest('button');if(btn){const t=data[btn.dataset.id];t.paused=!t.paused;render()}}
+render()
+</script></html>
