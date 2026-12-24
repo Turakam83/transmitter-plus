@@ -5,11 +5,14 @@ const arrows='M7 4v16m-5-5 5 5 5-5M17 20V4m-5 5 5-5 5 5'
 document.querySelector('.logo').insertAdjacentHTML('afterbegin',icon(arrows))
 $('theme').innerHTML=icon('M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1')
 $('theme').onclick=()=>document.body.classList.toggle('light')
-$('flood').innerHTML+=icon('M14 4h6v6m0-6L10 14M9 5H4v15h15v-5')
+$('transmission').innerHTML+=icon('M14 4h6v6m0-6L10 14M9 5H4v15h15v-5')
 let data=[],cfg={},active='…',busy=false,connected=false
 const bg=browser.extension.getBackgroundPage()
 $('options').onclick=()=>browser.runtime.openOptionsPage()
-$('flood').onclick=()=>cfg.flood?browser.tabs.create({url:cfg.flood}):browser.runtime.openOptionsPage()
+$('transmission').onclick=()=>{
+ const url=webAddress(cfg)
+ return url?browser.tabs.create({url}):browser.runtime.openOptionsPage()
+}
 function escapeHTML(s){
  return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 }
@@ -50,7 +53,7 @@ async function load(method,t){
  }catch(err){notice(err.message)}
  finally{busy=false;$('list').inert=false}
 }
-browser.storage.local.get(['url','flood','light']).then(settings=>{
+browser.storage.local.get(['url','webUrl','flood','light']).then(settings=>{
  cfg=settings
  document.body.classList.toggle('light',!!cfg.light)
  $('theme').onclick=()=>browser.storage.local.set({light:document.body.classList.toggle('light')})

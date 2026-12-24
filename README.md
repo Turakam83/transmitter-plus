@@ -14,7 +14,7 @@ L’objectif est de consulter ses torrents en un clic depuis la barre d’outils
 - Afficher le domaine du tracker principal et signaler les trackers supplémentaires, sans révéler les clés privées des URL d’annonce.
 - Rechercher un torrent et filtrer la liste par étiquette ou par tracker.
 - Ajouter des liens magnet et des fichiers torrent depuis le menu contextuel.
-- Ouvrir Flood ou l’interface web de Transmission depuis un raccourci.
+- Ouvrir Transmission depuis un raccourci avec une adresse web personnalisable.
 
 La première étape sera une maquette interactive avec des données fictives. Les essais avec Transmission précéderont la soumission au catalogue Firefox.
 
@@ -32,7 +32,7 @@ The goal is to check torrents in one click from the Firefox toolbar. The badge w
 - Show the primary tracker domain and indicate additional trackers without exposing private announce URL keys.
 - Search torrents and filter by label or tracker.
 - Add magnet links and torrent files from the context menu.
-- Open Flood or the Transmission web interface with a shortcut.
+- Open Transmission using a shortcut with a configurable web address.
 
 An interactive mockup using sample data will come first, followed by testing with Transmission and submission to Firefox Add-ons.
 

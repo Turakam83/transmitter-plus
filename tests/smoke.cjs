@@ -20,6 +20,13 @@ vm.runInContext(read('rpc.js')+'\n'+read('popup.js'),env)
 const tick=()=>new Promise(r=>setImmediate(r))
 ;(async()=>{
  await tick()
+ assert.equal(env.webAddress({url}),'https://nas.example/transmission/web/')
+ assert.equal(env.webAddress({url:'http://nas.example:9091/proxy/transmission/rpc/'}),'http://nas.example:9091/proxy/transmission/web/')
+ assert.equal(env.webAddress({url,webUrl:'https://custom.example/'}),'https://custom.example/')
+ assert.equal(env.webAddress({url,flood:'https://legacy.example/'}),'https://legacy.example/')
+ assert.equal(env.webAddress({url,webUrl:'',flood:'https://legacy.example/'}),'https://nas.example/transmission/web/')
+ assert.equal(env.webAddress({url:'https://nas.example/api'}),null)
+ assert.throws(()=>env.webAddress({url,webUrl:'javascript:void(0)'}))
  assert.equal(el('badge').textContent,1)
  const html=el('list').innerHTML
  assert(html.includes('demo.example')&&html.includes('&lt;test&gt;')&&!html.includes('private-key')&&!html.includes('<unsafe>'))

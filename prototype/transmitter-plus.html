@@ -55,7 +55,7 @@ dialog{background:var(--panel);color:var(--text);width:min(360px,92vw);border:1p
 @media(max-width:530px){.row{padding-right:89px}.row .actions{position:absolute;right:9px}.row button{position:static}.meta span{flex-shrink:0}.meta .tracker{flex-shrink:1;min-width:0}}
 </style>
 <main>
-<header><div class="brand"><div class="logo"><span id="badge" title="Torrents actifs">94</span></div><span>Transmitter<em>+</em></span></div><button id="flood">Flood</button><button id="theme" class="square" title="Changer de thème" aria-label="Changer de thème"></button></header>
+<header><div class="brand"><div class="logo"><span id="badge" title="Torrents actifs">94</span></div><span>Transmitter<em>+</em></span></div><button id="transmission">Transmission</button><button id="theme" class="square" title="Changer de thème" aria-label="Changer de thème"></button></header>
 <section class="stats" id="stats"></section>
 <nav id="tabs" aria-label="État"></nav>
 <form id="filters"><label id="searchBox"><input id="query" type="search" aria-label="Rechercher" placeholder="Rechercher un torrent…"></label>
@@ -65,7 +65,7 @@ dialog{background:var(--panel);color:var(--text);width:min(360px,92vw);border:1p
 <section id="list" aria-label="Torrents"></section>
 <footer><span id="count" aria-live="polite"></span><button id="reset">Réinitialiser les filtres</button><span>Démo locale</span></footer>
 </main>
-<dialog id="dialog"><b>Ouvrir Flood</b><p>Dans l’extension, ce raccourci ouvrira l’adresse de Flood configurée dans tes paramètres. Cette maquette fonctionne hors connexion.</p><button id="closeDialog">Fermer</button></dialog>
+<dialog id="dialog"><b>Ouvrir Transmission</b><p>Dans l’extension, ce raccourci ouvrira l’interface web de Transmission ou l’adresse personnalisée choisie dans tes réglages. Cette maquette fonctionne hors connexion.</p><button id="closeDialog">Fermer</button></dialog>
 <script>
 const $=id=>document.getElementById(id)
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
@@ -73,8 +73,8 @@ const arrows='M7 4v16m-5-5 5 5 5-5M17 20V4m-5 5 5-5 5 5'
 document.querySelector('.logo').insertAdjacentHTML('afterbegin',icon(arrows))
 $('theme').innerHTML=icon('M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1')
 $('theme').onclick=()=>document.body.classList.toggle('light')
-$('flood').innerHTML+=icon('M14 4h6v6m0-6L10 14M9 5H4v15h15v-5')
-$('flood').onclick=()=>$('dialog').showModal()
+$('transmission').innerHTML+=icon('M14 4h6v6m0-6L10 14M9 5H4v15h15v-5')
+$('transmission').onclick=()=>$('dialog').showModal()
 $('closeDialog').onclick=()=>$('dialog').close()
 $('searchBox').insertAdjacentHTML('afterbegin',icon('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6'))
 const globe=icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20')

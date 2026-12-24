@@ -45,3 +45,13 @@ async function torrents(url){
  const result=await rpc(url,'torrent-get',{fields})
  return result.torrents.sort((a,b)=>b.addedDate-a.addedDate).map(normalize)
 }
+function webAddress(cfg){
+ // Keep the address saved by version 0.1.0 until the next settings change.
+ const custom=cfg.webUrl??cfg.flood
+ if(custom)return endpoint(custom).href
+ if(!cfg.url)return null
+ const url=endpoint(cfg.url)
+ if(!/\/rpc\/?$/.test(url.pathname))return null
+ url.pathname=url.pathname.replace(/\/rpc\/?$/,'/web/')
+ return url.href
+}
