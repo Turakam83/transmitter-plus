@@ -52,6 +52,9 @@ context.vault=async(action,r)=>{if(action==='get')return record;record=r}
  assert.equal(calls.at(-1).headers.Authorization,undefined)
  const fields={}
  const field=id=>fields[id]??={value:'',dataset:{}}
+ let scrolled=0
+ field('output').scrollIntoView=()=>scrolled++
+ field('form').querySelectorAll=()=>[field('username'),field('password')]
  context.document={getElementById:field,querySelector:field}
  context.browser.permissions={request:async()=>true}
  vm.runInContext(fs.readFileSync('extension/options.js','utf8'),context)
@@ -62,8 +65,18 @@ context.vault=async(action,r)=>{if(action==='get')return record;record=r}
  field('password').value=password
  field('remember').checked=true
  const submit=()=>field('form').onsubmit({preventDefault(){}})
- await submit()
- assert.match(field('output').textContent,/42 torrents/)
+ const checking=submit()
+ assert.equal(field('output').className,'pending')
+ assert.equal(field('[type=submit]').disabled,true)
+ await checking
+ assert.equal(field('output').hidden,false)
+ assert.equal(field('headline').textContent,'Connexion réussie')
+ assert.match(field('detail').textContent,/42 torrents/)
+ assert.equal(scrolled,1)
+ assert.equal(field('[type=submit]').textContent,'✓ Réglages enregistrés')
+ field('form').oninput()
+ assert.equal(field('output').hidden,true)
+ assert.equal(field('[type=submit]').textContent,'Tester et enregistrer')
  assert.equal(field('password').value,'')
  assert.equal(state.username,username)
  const savedId=state.loginId
@@ -71,7 +84,9 @@ context.vault=async(action,r)=>{if(action==='get')return record;record=r}
  field('password').value='invalid'
  await submit()
  assert.equal(state.loginId,savedId)
- assert.match(field('output').textContent,/Accès refusé/)
+ assert.match(field('detail').textContent,/Accès refusé/)
+ assert.equal(field('output').className,'error')
+ assert.equal(scrolled,2)
  field('rpcUrl').value='https://other.example/'
  field('rpcUrl').oninput()
  const n=calls.length
