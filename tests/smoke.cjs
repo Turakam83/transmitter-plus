@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const read=file=>fs.readFileSync('extension/'+file,'utf8')
 const url='https://nas.example/transmission/rpc',hash='a'.repeat(40)
 const calls=[],events={},els={},prefs={}
-const el=id=>els[id]??={value:'',selectedIndex:0,classList:{toggle(key,on){this[key]=on}},add(){},replaceChildren(){},insertAdjacentHTML(){}}
+const el=id=>els[id]??={setAttribute(){},focus(){},value:'',selectedIndex:0,classList:{toggle(key,on){this[key]=on}},add(){},replaceChildren(){},insertAdjacentHTML(){}}
 const env={URL,AbortController,setTimeout,clearTimeout,setInterval(){},Option:function(){},window:{innerWidth:780,innerHeight:560,addEventListener(){}},
  document:{getElementById:el,querySelector:el,body:el('body'),addEventListener:(k,f)=>events[k]=f},
  browser:{runtime:{},storage:{local:{get:async()=>({url,...prefs}),set:async v=>Object.assign(prefs,v)}},extension:{getBackgroundPage:()=>({badge:async()=>1,trackerWarnings:async()=>({})})}},
@@ -80,18 +80,38 @@ const tick=()=>new Promise(r=>setImmediate(r))
  assert.deepEqual(calls.slice(-2).map(c=>c.method),['torrent-stop','torrent-start'])
  el('tabs').onclick({target:{dataset:{tab:'2'}}})
  assert.equal(prefs['filters:'+url].tab,2)
- assert.equal(el('reset').disabled,false)
+ assert.equal(el('clearFilters').disabled,false)
  el('labels').value='<unsafe>'
- el('order').selectedIndex=2
+ const pick=i=>el('orderMenu').onclick({target:{dataset:{sort:String(i)}}})
+ const flip=()=>el('reverseOrder').onclick()
+ const sorted=()=>vm.runInContext("(()=>{const r=[{name:'B',size:3,ratio:1},{name:'A',size:1,ratio:2}];sortRows(r);return r.map(t=>t.name).join('')})()",env)
+ for(const [i,first] of ['BA','AB','BA','AB'].entries()){
+  if(i)pick(i)
+  assert.equal(sorted(),first)
+  flip()
+  assert.equal(sorted(),first==='AB'?'BA':'AB')
+  assert.equal(prefs['filters:'+url].reversed,true)
+  pick(i)
+  assert.equal(sorted(),first)
+ }
+ pick(2)
+ flip()
  el('filters').oninput({target:el('labels')})
  assert.equal(el('labels').classList.filtered,true)
  assert.equal(el('hosts').classList.filtered,false)
  assert.equal(el('order').classList.filtered,true)
- el('filters').reset=()=>{el('labels').value='';el('order').selectedIndex=0}
- el('reset').onclick()
- assert.equal(el('reset').disabled,true)
+ el('query').value='missing'
+ el('hosts').value='demo.example'
+ el('filters').reset=el('clearFilters')
+ el('clearFilters').onclick()
+ assert.equal(el('clearFilters').disabled,true)
  assert.equal(el('labels').classList.filtered,false)
  assert.equal(prefs['filters:'+url].tab,0)
+ assert.equal(prefs['filters:'+url].reversed,false)
+ assert.equal(prefs['filters:'+url].order,0)
+ for(const id of ['query','hosts','labels'])assert.equal(el(id).value,'')
+ assert.equal(el('reverseOrder').textContent,'Plus récents ↓')
+ assert(!read('popup.html').includes('id="reset"'))
  const prev=calls.length
  el('reload').onclick()
  await tick()

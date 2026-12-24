@@ -1,4 +1,4 @@
-# Transmitter+ 0.2.1
+# Transmitter+ 0.2.2
 
 Version de développement pour Firefox, non signée. Le prototype dans prototype/ reste indépendant.
 
@@ -18,3 +18,7 @@ Tests hors ligne avec Node.js 22 ou plus récent : `node tests/smoke.cjs` et `n
 ### Avertissements de tracker
 
 Activés par défaut. Exécuter `node tests/warnings.cjs`. Vérifier le survol et le clic du triangle, puis désactiver la case dans les réglages. Les contrôles utilisent les statistiques de Transmission lors du rafraîchissement de la liste et toutes les 15 minutes en arrière-plan. Aucun contact direct avec les trackers. Les observations sont en mémoire et repartent à zéro après un redémarrage ou une interruption de plus de 30 minutes. Les refus explicites reconnus sur les trackers principaux sont signalés en rouge. L’orange nécessite trois heures de pannes réseau observées sur tous les trackers, avec des tentatives récentes.
+
+### Tri et filtres
+
+Cliquer sur le libellé pour inverser le tri, ou sur le chevron pour changer de critère. Sélectionner à nouveau le critère actif inverse également le tri. Vérifier la restauration après réouverture et le retour à « Plus récents » après réinitialisation de la recherche, des deux filtres et de l’onglet.

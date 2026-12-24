@@ -113,8 +113,9 @@ async function load(method,t){
    restored=true
    const filters=prefs[filterKey]
    if(filters){
-    tab=filters.tab
-    $('order').selectedIndex=filters.order
+    tab=[0,1,2,3].includes(filters.tab)?filters.tab:0
+    order=[0,1,2,3].includes(filters.order)?filters.order:0
+    reversed=filters.reversed===true
     for(const id of ['labels','hosts']){
      $(id).value=filters[id]
      if($(id).selectedIndex<0)$(id).selectedIndex=0
@@ -169,14 +170,55 @@ document.addEventListener('click',e=>{
 },true)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){cancelRemoval();hideTrackers()}})
 window.addEventListener('blur',cancelRemoval)
-let tab=0
+let tab=0,order=0,reversed=false
+const captions=[['Plus récents ↓','Plus anciens ↑'],['Ratio décroissant ↓','Ratio croissant ↑'],['Taille décroissante ↓','Taille croissante ↑'],['Nom A à Z ↑','Nom Z à A ↓']]
+function drawSort(){
+ $('reverseOrder').textContent=captions[order][Number(reversed)]
+ $('reverseOrder').setAttribute('aria-label',captions[order][Number(reversed)]+', inverser le tri')
+ $('orderMenu').innerHTML=captions.map((pair,i)=>'<button type="button" data-sort="'+i+'" aria-pressed="'+(i===order)+'">'+pair[Number(i===order&&reversed)]+'</button>').join('')
+}
+function menu(open){
+ $('pickOrder').setAttribute('aria-expanded',String(open))
+ $('orderMenu').hidden=!open
+}
+function chooseSort(index){
+ if(index===order)reversed=!reversed
+ else{order=index;reversed=false}
+ menu(false)
+ refresh()
+}
+$('reverseOrder').onclick=()=>chooseSort(order)
+$('pickOrder').onclick=()=>menu($('orderMenu').hidden)
+$('orderMenu').onclick=e=>{
+ if(e.target.dataset.sort===undefined)return
+ chooseSort(Number(e.target.dataset.sort))
+ $('pickOrder').focus()
+}
+document.addEventListener('pointerdown',e=>{if(!$('order').contains(e.target))menu(false)})
+$('order').onfocusout=e=>{if(!$('order').contains(e.relatedTarget))menu(false)}
+$('order').onkeydown=e=>{if(e.key==='Escape'){menu(false);$('pickOrder').focus()}}
+function sortRows(rows){
+ // RPC returns newest first. Reverse that list for oldest first.
+ if(order===0){if(reversed)rows.reverse();return}
+ const sign=reversed?-1:1
+ rows.sort((a,b)=>{
+  if(order===1){
+   if(a.ratio===-1||b.ratio===-1)return Number(a.ratio===-1)-Number(b.ratio===-1)
+   const ratio=x=>x.ratio===-2?Infinity:x.ratio
+   return sign*(ratio(b)-ratio(a))
+  }
+  if(order===2)return sign*(b.size-a.size)
+  return sign*a.name.localeCompare(b.name,'fr',{numeric:true,sensitivity:'base'})
+ })
+}
 function highlightFilters(){
- const fields={query:!!$('query').value.trim(),labels:!!$('labels').value,hosts:!!$('hosts').value,order:$('order').selectedIndex>0}
+ const fields={query:!!$('query').value.trim(),labels:!!$('labels').value,hosts:!!$('hosts').value,order:order!==0||reversed}
  for(const [id,active] of Object.entries(fields))$(id).classList.toggle('filtered',active)
- $('reset').disabled=tab===0&&!Object.values(fields).some(Boolean)
+ $('clearFilters').disabled=tab===0&&!Object.values(fields).some(Boolean)
 }
 function render(){
  highlightFilters()
+ drawSort()
  hideTrackers()
  if(!connected)return
  cancelRemoval()
@@ -187,7 +229,7 @@ function render(){
  $('tabs').innerHTML=['Tous','En cours','En partage','En pause'].map((s,i)=>'<button data-tab="'+i+'" aria-pressed="'+(tab===i)+'" class="'+(tab===i?'active':'')+'">'+s+' · '+counts[i]+'</button>').join('')
  const q=$('query').value.toLowerCase().trim()
  const rows=data.filter(t=>(!tab||status(t)===tab)&&(!$('labels').value||t.tags.includes($('labels').value))&&(!$('hosts').value||t.hosts.includes($('hosts').value))&&[t.name,...t.tags,...t.hosts].join(' ').toLowerCase().replaceAll('.',' ').includes(q.replaceAll('.',' ')))
- rows.sort([()=>0,(a,b)=>b.ratio-a.ratio,(a,b)=>b.size-a.size,(a,b)=>a.name.localeCompare(b.name,'fr')][$('order').selectedIndex])
+ sortRows(rows)
  $('count').textContent=rows.length+' torrent'+(rows.length===1?'':'s')+' sur '+data.length
  $('list').innerHTML=rows.map((t,i)=>{
  const name=escapeHTML(t.name),tag=escapeHTML(t.tags.join(', ')||'Sans label'),host=escapeHTML(t.hosts[0]||'Aucun tracker')+(t.hosts.length>1?' +'+(t.hosts.length-1):'')
@@ -207,13 +249,20 @@ function refresh(e){
  render()
  $('list').scrollTop=0
  if(cfg.url&&restored&&e?.target!==$('query')){
-  browser.storage.local.set({[prefKey(cfg.url,'filters')]:{tab,order:$('order').selectedIndex,labels:$('labels').value,hosts:$('hosts').value}})
+  browser.storage.local.set({[prefKey(cfg.url,'filters')]:{tab,order,reversed,labels:$('labels').value,hosts:$('hosts').value}})
  }
 }
 $('tabs').onclick=e=>{if(e.target.dataset.tab!==undefined){tab=Number(e.target.dataset.tab);refresh()}}
 $('filters').oninput=refresh
 $('filters').onsubmit=e=>e.preventDefault()
-$('reset').onclick=()=>{$('filters').reset();tab=0;refresh()}
+$('clearFilters').onclick=()=>{
+ menu(false)
+ for(const id of ['query','labels','hosts'])$(id).value=''
+ tab=0
+ order=0
+ reversed=false
+ refresh()
+}
 $('list').onclick=e=>{
  const marker=e.target.closest('[data-warning]')
  if(marker&&marker.dataset.warning!==undefined)return showTrackers(marker,true)
