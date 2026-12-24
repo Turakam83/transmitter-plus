@@ -1,11 +1,11 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const read=file=>fs.readFileSync('extension/'+file,'utf8')
 const url='https://nas.example/transmission/rpc',hash='a'.repeat(40)
-const calls=[],events={},els={}
-const el=id=>els[id]??={value:'',selectedIndex:0,classList:{toggle(){}},add(){},replaceChildren(){},insertAdjacentHTML(){}}
+const calls=[],events={},els={},prefs={}
+const el=id=>els[id]??={value:'',selectedIndex:0,classList:{toggle(key,on){this[key]=on}},add(){},replaceChildren(){},insertAdjacentHTML(){}}
 const env={URL,AbortController,setTimeout,clearTimeout,setInterval(){},Option:function(){},window:{innerWidth:780,innerHeight:560,addEventListener(){}},
  document:{getElementById:el,querySelector:el,body:el('body'),addEventListener:(k,f)=>events[k]=f},
- browser:{runtime:{},storage:{local:{get:async()=>({url})}},extension:{getBackgroundPage:()=>({badge:async()=>1})}},
+ browser:{runtime:{},storage:{local:{get:async()=>({url,...prefs}),set:async v=>Object.assign(prefs,v)}},extension:{getBackgroundPage:()=>({badge:async()=>1})}},
  async fetch(target,opts){
   assert.equal(target,url)
   const msg=JSON.parse(opts.body)
@@ -16,7 +16,7 @@ const env={URL,AbortController,setTimeout,clearTimeout,setInterval(){},Option:fu
  }}
 vm.createContext(env)
 for(const name of ['background.js','options.js','rpc.js','popup.js'])new vm.Script(read(name))
-vm.runInContext(read('rpc.js')+'\n'+read('popup.js'),env)
+vm.runInContext(read('rpc.js')+'\n'+read('preferences.js')+'\n'+read('popup.js'),env)
 const tick=()=>new Promise(r=>setImmediate(r))
 ;(async()=>{
  await tick()
@@ -58,6 +58,10 @@ const tick=()=>new Promise(r=>setImmediate(r))
  events.keydown({key:'Escape'})
  assert.equal(tip.hidden,true)
  assert.equal(calls.length,1)
+ const full={dataset:{full:''},scrollWidth:350,clientWidth:100,textContent:'Long <title>',closest(){return this},contains(){return false},setAttribute(){},getBoundingClientRect:tr.getBoundingClientRect}
+ el('list').onmouseover({target:full,relatedTarget:null})
+ assert.equal(tip.innerHTML,'Long &lt;title&gt;')
+ events.keydown({key:'Escape'})
  const btn={dataset:{id:'0'},classList:{add(){},remove(){},contains:()=>true},setAttribute(){},contains(x){return x===this},closest(){return this}}
  function click(){events.click({target:btn});el('list').onclick({target:btn})}
  click();assert.equal(btn.textContent,'?');events.keydown({key:'Escape'});click()
@@ -68,5 +72,23 @@ const tick=()=>new Promise(r=>setImmediate(r))
  assert.throws(()=>env.mutate(url,'torrent-remove',''))
  for(const method of ['torrent-stop','torrent-start'])await env.mutate(url,method,hash)
  assert.deepEqual(calls.slice(-2).map(c=>c.method),['torrent-stop','torrent-start'])
+ el('tabs').onclick({target:{dataset:{tab:'2'}}})
+ assert.equal(prefs['filters:'+url].tab,2)
+ assert.equal(el('reset').disabled,false)
+ el('labels').value='<unsafe>'
+ el('order').selectedIndex=2
+ el('filters').oninput({target:el('labels')})
+ assert.equal(el('labels').classList.filtered,true)
+ assert.equal(el('hosts').classList.filtered,false)
+ assert.equal(el('order').classList.filtered,true)
+ el('filters').reset=()=>{el('labels').value='';el('order').selectedIndex=0}
+ el('reset').onclick()
+ assert.equal(el('reset').disabled,true)
+ assert.equal(el('labels').classList.filtered,false)
+ assert.equal(prefs['filters:'+url].tab,0)
+ const prev=calls.length
+ el('reload').onclick()
+ await tick()
+ assert.equal(calls.length,prev+1)
  console.log('OK: session, list, escaping, tracker privacy, cancel, two clicks, keep files, target, pause/resume')
 })().catch(err=>{console.error(err);process.exitCode=1})

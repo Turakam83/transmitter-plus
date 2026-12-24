@@ -1,0 +1,7 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Ajouter à Transmission</title>
+<style>body{color-scheme:dark;font:15px/1.5 system-ui;background:#101721;color:#eff4ff;margin:24px}h1{font-size:20px}strong{color:#53e4ba}input,button{box-sizing:border-box;font:inherit;border:1px solid #546076;background:#202835;border-radius:8px;padding:10px}input{width:100%;margin:8px 0}button{cursor:pointer}button[type=submit]{background:#53e4ba;color:#092922;font-weight:bold}p{overflow-wrap:anywhere;color:#b8c5d6}</style>
+<h1>Transmitter<strong>+</strong></h1><p id="msg" role="status"></p>
+<form hidden><label>Dossier de téléchargement sur le serveur<input list="dirs" placeholder="Dossier par défaut de Transmission" autocomplete="off"></label><datalist id="dirs"></datalist>
+<p>Choisis un dossier existant ou saisis son chemin absolu. Laisse vide pour utiliser le dossier par défaut.</p>
+<button type="submit">Ajouter</button> <button type="button" id="cancel">Annuler</button></form>
+<button id="close" hidden>Fermer</button><script src="folder.js"></script></html>

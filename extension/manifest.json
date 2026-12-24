@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Transmitter+",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "description": "Suivi de Transmission depuis Firefox. Version de test.",
   "icons": {
     "48": "icon.svg"
@@ -19,12 +19,14 @@
     "scripts": [
       "rpc.js",
       "credentials.js",
-      "background.js"
+      "background.js",
+      "add.js"
     ]
   },
   "permissions": [
     "storage",
-    "alarms"
+    "alarms",
+    "contextMenus"
   ],
   "optional_permissions": [
     "http://*/*",

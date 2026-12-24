@@ -1,0 +1,48 @@
+'use strict'
+const ask=field('ask'),statusText=field('prefStatus')
+ask.disabled=true
+browser.storage.local.get('askFolder').then(p=>{ask.checked=!!p.askFolder;ask.disabled=false})
+ask.onchange=async()=>{
+ ask.disabled=true
+ try{
+  await browser.storage.local.set({askFolder:ask.checked})
+  statusText.textContent='Préférence enregistrée.'
+ }catch{ask.checked=!ask.checked;statusText.textContent='Enregistrement impossible.'}
+ finally{ask.disabled=false}
+}
+let generation=0
+async function showColors(){
+ const id=++generation
+ const {url}=await browser.storage.local.get('url')
+ if(!url||generation!==id)return
+ const note=field('colorNote'),box=field('colors')
+ box.replaceChildren()
+ note.textContent='Recherche des labels…'
+ try{
+  const result=await rpc(url,'torrent-get',{fields:['labels']})
+  const tags=[...new Set(result.torrents.flatMap(t=>t.labels||[]))].sort()
+  const key=prefKey(url,'colors')
+  const entries=(await browser.storage.local.get(key))[key]||[]
+  if(id!==generation)return
+  const colors=assignColors(tags,entries)
+  if(colors.size!==entries.length)await browser.storage.local.set({[key]:[...colors]})
+  if(id!==generation)return
+  note.textContent=tags.length?'Clique sur une couleur pour la modifier. Les changements sont enregistrés automatiquement.':'Aucun label sur ce serveur.'
+  for(const tag of tags){
+   const label=document.createElement('label'),input=document.createElement('input')
+   input.type='color'
+   input.value=colors.get(tag)
+   input.onchange=async()=>{
+    colors.set(tag,input.value)
+    const latest=new Map((await browser.storage.local.get(key))[key]||[])
+    latest.set(tag,input.value)
+    await browser.storage.local.set({[key]:[...latest]})
+    statusText.textContent='Couleur enregistrée pour '+tag+'.'
+   }
+   label.append(tag,input)
+   box.append(label)
+  }
+ }catch{if(generation===id)note.textContent='Labels indisponibles. Vérifie la connexion à Transmission.'}
+}
+browser.storage.onChanged.addListener(changes=>{if(changes.loginId)showColors()})
+showColors()

@@ -15,7 +15,7 @@ output b{font-size:20px;line-height:1.25;color:var(--accent)}
 #symbol{grid-row:1/3;display:grid;place-items:center;background:var(--accent);border-radius:50%;height:38px;font:bold 24px system-ui;color:#101721}
 #detail{grid-column:2;overflow-wrap:anywhere}
 button.saved{color:#53e4ba;background:#10362f;border:1px solid #53e4ba}
-</style>
+section{background:#161e2a;padding:20px;border-radius:16px;margin:16px 0;border:1px solid #354050}h2{font-size:18px;margin:0 0 12px}#colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:8px}#colors label{display:flex;align-items:center;justify-content:space-between;margin:0;gap:8px;overflow-wrap:anywhere}#colors input[type=color]{width:44px;min-width:44px;height:34px;padding:2px;cursor:pointer;margin:0}section p{margin-bottom:8px}</style>
 <h1>Transmitter<strong>+</strong></h1>
 <output role="status" aria-live="polite" aria-atomic="true" hidden><span id="symbol" aria-hidden="true"></span><b id="headline"></b><span id="detail"></span></output>
 <form autocomplete="off">
@@ -30,4 +30,9 @@ button.saved{color:#53e4ba;background:#10362f;border:1px solid #53e4ba}
 <label>Adresse web personnalisée <small>(facultative)</small><input type="url" id="webUrl" placeholder="https://nas.example/transmission/web/"></label>
 <p>Laisse ce champ vide pour ouvrir l’interface web de Transmission.</p>
 <button type="submit" disabled>Tester et enregistrer</button>
-</form><script src="rpc.js"></script><script src="options.js"></script></html>
+</form>
+<section><h2>Ajout depuis Firefox</h2>
+<label><input type="checkbox" id="ask"> Demander le dossier de téléchargement à chaque ajout</label>
+<p>Par défaut, le clic droit sur un lien utilise le dossier de Transmission. Les chemins proposés sont ceux du serveur ou du conteneur Docker.</p>
+<h2>Couleurs des labels</h2><p id="colorNote">Les labels apparaîtront après connexion.</p><div id="colors"></div>
+<p id="prefStatus" role="status"></p></section><script src="rpc.js"></script><script src="options.js"></script><script src="preferences.js"></script><script src="customize.js"></script></html>

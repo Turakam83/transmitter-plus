@@ -1,4 +1,4 @@
-# Transmitter+ 0.1.5
+# Transmitter+ 0.2.0
 
 Version de développement pour Firefox, non signée. Le prototype dans prototype/ reste indépendant.
 
@@ -11,6 +11,6 @@ Version de développement pour Firefox, non signée. Le prototype dans prototype
 5. Vérifier qu’un domaine unique reste en texte simple. Survoler un domaine avec la mention +1 ou plus, puis cliquer pour garder la liste ouverte. La refermer avec Échap ou un second clic.
 6. Le chargement temporaire prend fin au redémarrage de Firefox.
 
-Cette version utilise le protocole RPC historique de Transmission avec prise en charge des labels. Elle ne comporte pas encore de menu contextuel pour les liens magnet. Les adresses de serveur restent dans le stockage local de Firefox.
+Cette version utilise le protocole RPC historique de Transmission avec prise en charge des labels. Le menu « Ajouter à Transmission » transmet le lien magnet ou l’URL directe du fichier torrent au serveur, sans les cookies du navigateur. Les sites nécessitant une session web peuvent donc refuser le téléchargement. La case de choix du dossier est désactivée par défaut. Utiliser un chemin visible par Transmission. Les couleurs, filtres et tris sont mémorisés localement par adresse du serveur, sans conserver le texte de recherche. Les adresses de serveur restent dans le stockage local de Firefox.
 
-Tests hors ligne avec Node.js 22 ou plus récent : `node tests/smoke.cjs` et `node tests/auth.cjs`. Aucun accès à un serveur réel pendant ces tests.
+Tests hors ligne avec Node.js 22 ou plus récent : `node tests/smoke.cjs` et `node tests/auth.cjs`, puis `node tests/features.cjs`. Aucun accès à un serveur réel pendant ces tests.

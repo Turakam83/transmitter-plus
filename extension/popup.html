@@ -58,16 +58,26 @@ body{width:780px;min-height:0}main{border-radius:0;width:100%}.tag{max-width:145
 .tracker[role=button]:hover,.tracker[aria-expanded=true]{color:var(--mint)}
 #trackerTip{position:fixed;z-index:20;max-width:min(360px,92vw);max-height:42vh;overflow:auto;overflow-wrap:anywhere;padding:10px 14px;background:var(--field);color:var(--text);border:1px solid var(--mint);border-radius:9px;box-shadow:0 6px 24px #0005;font-size:13px;line-height:1.6}
 #trackerTip b{color:var(--mint);display:block;font-size:12px}
+.chips{display:flex;gap:4px;max-width:40%;overflow:auto;scrollbar-width:thin}.chips .tag{flex-shrink:0}.name{cursor:help}#reload:disabled svg{animation:rotate 1s linear infinite}@keyframes rotate{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#reload:disabled svg{animation:none}}
+#filters select{max-width:155px;text-overflow:ellipsis}
+#filters label{min-width:135px}
+#filters .filtered,nav .active[data-tab]:not([data-tab="0"]){background:color-mix(in srgb,var(--mint) 13%,var(--field));color:var(--mint);border-color:var(--mint);font-weight:600}
+#filters .filtered{box-shadow:inset 0 0 0 .5px var(--mint)}
+#filters option{background:var(--panel);color:var(--text)}
+#reset{flex:none;color:var(--mint)}
+#reset:disabled{color:var(--soft);cursor:default;border-color:var(--line)}
+nav .active[data-tab]:not([data-tab="0"]){border-radius:7px 7px 0 0;padding-inline:8px}
 </style>
 <main>
-<header><div class="brand"><div class="logo"><span id="badge" title="Torrents actifs">…</span></div><span>Transmitter<em>+</em></span></div><button id="transmission">Transmission</button><button id="theme" class="square" title="Changer de thème" aria-label="Changer de thème"></button></header>
+<header><div class="brand"><div class="logo"><span id="badge" title="Torrents actifs">…</span></div><span>Transmitter<em>+</em></span></div><button id="transmission">Transmission</button><button id="reload" class="square" title="Actualiser" aria-label="Actualiser"></button><button id="theme" class="square" title="Changer de thème" aria-label="Changer de thème"></button></header>
 <section class="stats" id="stats"></section>
 <nav id="tabs" aria-label="État"></nav>
 <form id="filters"><label id="searchBox"><input id="query" type="search" aria-label="Rechercher" placeholder="Rechercher un torrent…"></label>
 <select id="labels" aria-label="Label"><option value="">Tous les labels</option></select>
 <select id="hosts" aria-label="Tracker"><option value="">Tous les trackers</option></select>
-<select id="order" aria-label="Trier par"><option>Plus récents</option><option>Ratio décroissant</option><option>Taille décroissante</option><option>Nom A à Z</option></select></form>
+<select id="order" aria-label="Trier par"><option>Plus récents</option><option>Ratio décroissant</option><option>Taille décroissante</option><option>Nom A à Z</option></select>
+<button type="button" class="square" id="reset" title="Réinitialiser les filtres et le tri" aria-label="Réinitialiser les filtres et le tri" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M7 4h14l-6 7m-2 2v7l-4-2v-6L3 5"/></svg></button></form>
 <section id="list" aria-label="Torrents"></section>
-<footer><span id="count" aria-live="polite"></span><button id="reset">Réinitialiser les filtres</button><span><button id="options">Réglages</button></span></footer>
+<footer><span id="count" aria-live="polite"></span><span><button id="options">Réglages</button></span></footer>
 </main><aside id="trackerTip" hidden role="tooltip"></aside>
-<script src="rpc.js"></script><script src="popup.js"></script></html>
+<script src="rpc.js"></script><script src="preferences.js"></script><script src="popup.js"></script></html>
