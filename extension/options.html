@@ -1,0 +1,8 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Transmitter+ | Réglages</title>
+<style>body{background:#101721;color:#eff4ff;font:16px/1.6 system-ui;margin:10vh auto;width:min(90%,560px)}input,button{box-sizing:border-box;display:block;padding:12px;width:100%;margin:6px 0 22px;background:#1f2938;border:1px solid #546076;border-radius:8px;color:inherit;font:inherit}button{background:#53e4ba;color:#092922;font-weight:bold;cursor:pointer}p{color:#bbcadc}strong,output{color:#53e4ba}</style>
+<h1>Transmitter<strong>+</strong></h1>
+<p>Renseigne l’adresse RPC utilisée par Transmitter. Si ton serveur demande une connexion, ouvre d’abord son interface Transmission dans Firefox. Privilégie HTTPS.</p>
+<form><label>Adresse RPC de Transmission<input type="url" required id="rpcUrl" placeholder="http://nas.local:9091/transmission/rpc"></label>
+<label>Adresse de Flood (facultative)<input type="url" id="floodUrl" placeholder="https://flood.example.org/"></label>
+<p>Seules les adresses sont enregistrées localement. Firefox te demandera l’accès à l’hôte de Transmission. Les commandes agissent sur le serveur réel. Le retrait conserve les fichiers.</p>
+<button>Tester et enregistrer</button><output role="status"></output></form><script src="rpc.js"></script><script src="options.js"></script></html>

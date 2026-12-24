@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transmitter+ | Transmission</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--page:#0c1017;--panel:#161c26;--line:#303846;--text:#f1f5fc;--soft:#aab6c9;--mint:#53e4ba;--blue:#77b7ff;--field:#202835}
+.light{color-scheme:light;--page:#e1e7ee;--panel:#fff;--line:#dce1e8;--text:#152942;--soft:#50647a;--mint:#007659;--blue:#175cb5;--field:#f1f5f9}
+body{margin:0;background:var(--page);color:var(--text);font:13px 'Segoe UI',system-ui,sans-serif;display:grid;place-items:center;min-height:100dvh;font-variant-numeric:tabular-nums}
+main{width:min(780px,100vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 25px 70px #0004;overflow:hidden}
+header,footer,nav,form,.row,.meta,.line,button,.brand,.stats,.stat{display:flex;align-items:center}
+header,footer,nav,form,.row,.stats{padding:0 20px;gap:12px}
+header{height:64px}.brand{gap:15px;font-size:19px;letter-spacing:-.6px;font-weight:700;margin-right:auto}
+.logo{background:#53e4ba;color:#092922;width:32px;height:32px;position:relative;display:grid;place-items:center;border-radius:10px}
+.logo svg{width:24px;height:24px;stroke-width:2.5}
+#badge{position:absolute;background:var(--text);color:var(--panel);top:-7px;right:-10px;border:2px solid var(--panel);font:bold 11px/16px system-ui;border-radius:7px;padding:0 4px;letter-spacing:0}
+svg{width:17px;height:17px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+em{font-style:normal;color:var(--mint)}
+button,input,select{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:8px;min-height:33px;padding:0 10px;min-width:0}
+button,select{cursor:pointer}button{justify-content:center;gap:6px}button:hover,select:hover{border-color:var(--mint)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.stats{border-block:1px solid var(--line);background:linear-gradient(110deg,#568fff0b,#53e4ba09);padding-block:14px;gap:0}
+.stat{flex:1;justify-content:space-between;padding-inline:16px;gap:6px}
+.stat:first-child{padding-left:0}.stat:last-child{padding-right:0}
+.stat+.stat{border-left:1px solid var(--line)}
+small,footer,.meta,nav{color:var(--soft);font-size:12px}
+.stat strong{display:block;font-size:20px;margin-top:3px;white-space:nowrap;letter-spacing:-.4px}
+.stat strong span{font-size:12px;letter-spacing:0;font-weight:500}
+.spark{width:70px;height:32px;align-self:end}
+.down{color:var(--blue)}.up{color:var(--mint)}
+nav{gap:20px;overflow:auto}nav button{white-space:nowrap;border:none;border-radius:0;background:none;color:var(--soft);font-weight:600;height:43px;padding:0;border-bottom:2px solid transparent}
+nav button.active{border-color:var(--mint);color:var(--mint)}
+form{gap:8px;padding-bottom:13px;border-bottom:1px solid var(--line)}
+label{position:relative;flex:1;min-width:0}label svg{position:absolute;top:8px;left:10px;color:var(--soft)}
+input{padding-left:34px;width:100%}input::placeholder{color:var(--soft)}
+select{font-size:12px;padding:0 5px}
+#list{height:320px;overflow:auto;scrollbar-color:var(--line) transparent;scrollbar-width:thin}
+.row{height:80px;border-bottom:1px solid var(--line);gap:14px}
+.row:hover{background:#8aaaff08}
+.info{flex:1;min-width:0}.line{gap:10px;justify-content:space-between}
+.name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600}
+.meta{gap:12px;margin:7px 0 9px;white-space:nowrap}.meta b{color:var(--text);font-weight:600}
+.tag{background:color-mix(in srgb,currentColor 12%,transparent);padding:2px 7px;border-radius:5px;font-weight:600;font-size:11px}
+.tracker{overflow:hidden;text-overflow:ellipsis}.tracker svg{width:13px;height:13px;margin-right:4px}
+.track{height:3px;border-radius:6px;background:var(--line);overflow:hidden}.track div{background:currentColor;height:100%}
+.rate{text-align:right;font-weight:600;width:93px}.rate small{font-weight:400;display:block;margin-top:5px}
+.square{padding:0;width:33px}.row button{background:transparent;color:var(--soft)}
+footer{height:40px;justify-content:space-between;background:#8881}footer button{border:none;background:none;color:var(--mint);padding:0}
+#empty{text-align:center;padding:80px 10px;color:var(--soft)}
+dialog{background:var(--panel);color:var(--text);width:min(360px,92vw);border:1px solid var(--line);border-radius:14px;padding:22px;line-height:1.6}dialog::backdrop{background:#03060bb0}dialog b{font-size:17px}
+@media(max-width:700px){.spark,.size{display:none}.stat{padding-inline:9px}header,footer,nav,form,.row,.stats{padding-inline:12px}nav{gap:13px}form{flex-wrap:wrap}label{flex-basis:100%}select{flex:1}.meta{gap:7px}.row{gap:8px}}
+@media(max-width:530px){.stat strong{font-size:16px}.stat small,footer{font-size:10px}.stat{padding-inline:6px}.stats{display:grid;grid-template-columns:repeat(4,1fr)}.row{position:relative;height:96px;padding-right:52px}.row button{position:absolute;right:9px}.rate{position:absolute;bottom:9px;left:12px;display:flex;width:auto;font-size:11px;gap:10px}.rate small{margin:0;font-size:11px}.info{margin-bottom:20px}.meta{font-size:11px}.brand{font-size:16px}nav{gap:12px}nav button{font-size:11px}#list{height:288px}.stat strong span{display:block;font-size:10px}.stat{align-items:flex-start}header{gap:7px}footer{gap:3px}}
+.actions{display:flex;gap:4px;flex-shrink:0}
+.row .remove:hover,.row .remove.confirm{color:light-dark(#b41932,#ff8795);background:#ff486622;border-color:currentColor}
+.confirm{font:bold 20px system-ui}
+@media(max-width:530px){.row{padding-right:89px}.row .actions{position:absolute;right:9px}.row button{position:static}.meta span{flex-shrink:0}.meta .tracker{flex-shrink:1;min-width:0}}
+body{width:780px;min-height:0}main{border-radius:0;width:100%}.tag{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}.meta span:not(.tracker){flex-shrink:0}.tracker{min-width:0}#list{height:310px}#empty{padding:60px 20px}#empty button{margin:16px auto}button:disabled{opacity:.5}</style>
+<main>
+<header><div class="brand"><div class="logo"><span id="badge" title="Torrents actifs">…</span></div><span>Transmitter<em>+</em></span></div><button id="flood">Flood</button><button id="theme" class="square" title="Changer de thème" aria-label="Changer de thème"></button></header>
+<section class="stats" id="stats"></section>
+<nav id="tabs" aria-label="État"></nav>
+<form id="filters"><label id="searchBox"><input id="query" type="search" aria-label="Rechercher" placeholder="Rechercher un torrent…"></label>
+<select id="labels" aria-label="Label"><option value="">Tous les labels</option></select>
+<select id="hosts" aria-label="Tracker"><option value="">Tous les trackers</option></select>
+<select id="order" aria-label="Trier par"><option>Plus récents</option><option>Ratio décroissant</option><option>Taille décroissante</option><option>Nom A à Z</option></select></form>
+<section id="list" aria-label="Torrents"></section>
+<footer><span id="count" aria-live="polite"></span><button id="reset">Réinitialiser les filtres</button><span><button id="options">Réglages</button></span></footer>
+</main>
+<script src="rpc.js"></script><script src="popup.js"></script></html>

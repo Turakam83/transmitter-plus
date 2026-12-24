@@ -1,0 +1,134 @@
+
+const $=id=>document.getElementById(id)
+const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
+const arrows='M7 4v16m-5-5 5 5 5-5M17 20V4m-5 5 5-5 5 5'
+document.querySelector('.logo').insertAdjacentHTML('afterbegin',icon(arrows))
+$('theme').innerHTML=icon('M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1')
+$('theme').onclick=()=>document.body.classList.toggle('light')
+$('flood').innerHTML+=icon('M14 4h6v6m0-6L10 14M9 5H4v15h15v-5')
+let data=[],cfg={},active='…',busy=false,connected=false
+const bg=browser.extension.getBackgroundPage()
+$('options').onclick=()=>browser.runtime.openOptionsPage()
+$('flood').onclick=()=>cfg.flood?browser.tabs.create({url:cfg.flood}):browser.runtime.openOptionsPage()
+function escapeHTML(s){
+ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+}
+function choices(id,values){
+ const el=$(id),last=el.value
+ el.length=1
+ for(const val of [...new Set(values)].sort())el.add(new Option(val,val))
+ el.value=last
+ if(el.selectedIndex<0)el.selectedIndex=0
+}
+function notice(msg){
+ connected=false
+ cancelRemoval()
+ $('list').innerHTML='<div id="empty">'+escapeHTML(msg)+'<button id="configure">Ouvrir les réglages</button></div>'
+ $('configure').onclick=$('options').onclick
+ $('count').textContent='Hors connexion'
+ $('stats').replaceChildren()
+ $('tabs').replaceChildren()
+ $('badge').textContent='!'
+}
+async function load(method,t){
+ if(busy||pending||!cfg.url)return
+ busy=true
+ $('list').inert=true
+ try{
+  if(method){
+   const current=await browser.storage.local.get('url')
+   if(current.url!==cfg.url)throw Error('Serveur modifié. Rouvre la fenêtre.')
+   await mutate(cfg.url,method,t.hash)
+  }
+  const [rows,count]=await Promise.all([torrents(cfg.url),bg.badge()])
+  data=rows
+  active=count
+  connected=true
+  choices('labels',data.flatMap(t=>t.tags))
+  choices('hosts',data.flatMap(t=>t.hosts))
+  render()
+ }catch(err){notice(err.message)}
+ finally{busy=false;$('list').inert=false}
+}
+browser.storage.local.get(['url','flood','light']).then(settings=>{
+ cfg=settings
+ document.body.classList.toggle('light',!!cfg.light)
+ $('theme').onclick=()=>browser.storage.local.set({light:document.body.classList.toggle('light')})
+ if(!cfg.url)return notice('Configure ton serveur Transmission pour commencer.')
+ $('list').textContent='Connexion…'
+ load()
+ setInterval(()=>{if(connected&&!document.hidden)load()},10000)
+})
+const globe=icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20')
+const fmt=(x,n=1)=>x.toFixed(n).replace('.',',')
+const status=t=>t.paused?3:t.state>=5?2:1
+const trash=icon('M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7')
+let pending=null
+function cancelRemoval(){
+ if(!pending)return
+ const {button,timer}=pending
+ clearTimeout(timer)
+ button.classList.remove('confirm')
+ button.innerHTML=trash
+ button.title='Retirer le torrent'
+ button.setAttribute('aria-label',button.title+' '+button.dataset.name)
+ pending=null
+}
+function requestRemoval(button,t){
+ if(pending?.button===button && pending.t===t && Date.now()<pending.until){
+  cancelRemoval()
+  load('torrent-remove',t)
+  return
+ }
+ cancelRemoval()
+ button.classList.add('confirm')
+ button.textContent='?'
+ button.title='Confirmer le retrait du torrent en conservant les fichiers'
+ button.setAttribute('aria-label',button.title+' '+t.name)
+ pending={button,t,until:Date.now()+5000,timer:setTimeout(cancelRemoval,5000)}
+}
+document.addEventListener('click',e=>{
+ if(pending&&!pending.button.contains(e.target))cancelRemoval()
+},true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cancelRemoval()})
+window.addEventListener('blur',cancelRemoval)
+let tab=0
+function render(){
+ if(!connected)return
+ cancelRemoval()
+ const counts=[data.length,...[1,2,3].map(s=>data.filter(t=>status(t)===s).length)]
+ $('badge').textContent=active
+ const total=k=>fmt(data.reduce((s,t)=>s+(t.paused?0:t[k]),0))
+ $('stats').innerHTML=['Réception','Envoi','Téléchargement','En partage'].map((l,i)=>'<div class="stat '+(['down','up','',''][i])+'"><div><small>'+l+'</small><strong>'+([total('dl'),total('ul'),counts[1],counts[2]][i])+(i<2?' <span>Mo/s</span>':'')+'</strong></div>'+'</div>').join('')
+ $('tabs').innerHTML=['Tous','En cours','En partage','En pause'].map((s,i)=>'<button data-tab="'+i+'" aria-pressed="'+(tab===i)+'" class="'+(tab===i?'active':'')+'">'+s+' · '+counts[i]+'</button>').join('')
+ const q=$('query').value.toLowerCase().trim()
+ const rows=data.filter(t=>(!tab||status(t)===tab)&&(!$('labels').value||t.tags.includes($('labels').value))&&(!$('hosts').value||t.hosts.includes($('hosts').value))&&[t.name,...t.tags,...t.hosts].join(' ').toLowerCase().replaceAll('.',' ').includes(q.replaceAll('.',' ')))
+ rows.sort([()=>0,(a,b)=>b.ratio-a.ratio,(a,b)=>b.size-a.size,(a,b)=>a.name.localeCompare(b.name,'fr')][$('order').selectedIndex])
+ $('count').textContent=rows.length+' torrent'+(rows.length===1?'':'s')+' sur '+data.length
+ $('list').innerHTML=rows.map((t,i)=>{
+ const name=escapeHTML(t.name),tag=escapeHTML(t.tags.join(', ')||'Sans label'),host=escapeHTML(t.hosts[0]||'Aucun tracker')+(t.hosts.length>1?' +'+(t.hosts.length-1):'')
+ const st=status(t),color=['','down','up',''][st],action=t.paused?'Reprendre':'Mettre en pause'
+ const rate=({1:'En attente',2:'Vérification',3:'En file',5:'En file'})[t.state] || (st===3?'En pause':st===1?'↓ '+fmt(t.dl)+' Mo/s':t.ul?'↑ '+fmt(t.ul)+' Mo/s':'En partage')
+ const eta=t.eta
+ const tagColor=['light-dark(#6742b7,#beabff)','light-dark(#915000,#ffbf73)','var(--mint)','var(--blue)'][({sonarr:0,radarr:1,'cross-seed':2})[tag.toLowerCase()]??3]
+ return `<article class="row"><div class="info"><div class="line"><span class="name" title="${name}">${name}</span><b class="${color}">${t.pct}%</b></div>
+ <div class="meta"><span class="tag" style="color:${tagColor}">${tag}</span><span class="tracker" title="${escapeHTML(t.hosts.join(', '))}">${globe}${host}</span><span>Ratio <b>${t.ratio===-2?"∞":t.ratio<0?"N/D":fmt(t.ratio,2)}</b></span><span class="size">${fmt(t.size)} Go</span></div>
+ <div class="track ${color}"><div style="width:${t.pct}%"></div></div></div>
+ <div class="rate ${color}">${rate}<small>${st===1&&eta<0?'Estimation…':st===1?'Reste '+(eta>=60?Math.ceil(eta/60)+' min':eta+' s'):st===3?'Suspendu':t.ul?'En partage':'En attente'}</small></div>
+ <div class="actions"><button class="square" data-id="${data.indexOf(t)}" title="${action}" aria-label="${action} ${name}">${icon(t.paused?'M6 4l13 8-13 8Z':'M8 5v14M16 5v14')}</button><button class="square remove" data-id="${data.indexOf(t)}" data-name="${name}" title="Retirer le torrent" aria-label="Retirer le torrent ${name}">${trash}</button></div></article>`
+ }).join('')||'<div id="empty">Aucun torrent ne correspond à ces critères.</div>'
+}
+function refresh(){render();$('list').scrollTop=0}
+$('tabs').onclick=e=>{if(e.target.dataset.tab!==undefined){tab=Number(e.target.dataset.tab);refresh()}}
+$('filters').oninput=refresh
+$('filters').onsubmit=e=>e.preventDefault()
+$('reset').onclick=()=>{$('filters').reset();tab=0;refresh()}
+$('list').onclick=e=>{
+ const btn=e.target.closest('button')
+ if(!btn)return
+ if(busy)return
+ const t=data[Number(btn.dataset.id)]
+ if(!t)return
+ if(btn.classList.contains('remove'))return requestRemoval(btn,t)
+ load(t.paused?'torrent-start':'torrent-stop',t)
+}
