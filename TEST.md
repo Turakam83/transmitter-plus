@@ -1,4 +1,4 @@
-# Transmitter+ 0.4.0
+# Transmitter+ 0.4.1
 
 Version de développement pour Firefox, non signée. Le prototype dans prototype/ reste indépendant.
 

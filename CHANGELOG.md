@@ -1,5 +1,11 @@
 # Historique / Changelog
 
+## 0.4.1 · Test
+
+Les menus des labels et des trackers reprennent le style du menu de tri. Les listes longues défilent et les touches fléchées permettent de naviguer. Échap ferme le menu sans changer le filtre.
+
+Label and tracker menus now match the sort menu. Long lists scroll, arrow keys move between options and Escape closes the menu without changing the filter.
+
 ## 0.4.0 · Test
 
 - Rendu limité aux lignes visibles et voisines, optimisation des tris et couleurs.

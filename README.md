@@ -4,7 +4,7 @@
 
 Suivez un téléchargement, vérifiez votre ratio ou ajoutez un lien magnet sans quitter la page en cours. Transmitter+ se connecte directement à Transmission, sur votre ordinateur ou sur un NAS.
 
-**0.4.0 · Version de test non signée · Firefox pour ordinateur 140 ou plus récent**
+**0.4.1 · Version de test non signée · Firefox pour ordinateur 140 ou plus récent**
 
 [![Transmitter+ en thème sombre avec les débits sur cinq minutes, Ubuntu en cours de téléchargement et Debian en partage](docs/images/fr-1-overview.png)](docs/images/fr-1-overview.png)
 
@@ -46,7 +46,7 @@ Le chargement temporaire prend fin au redémarrage de Firefox. Consultez le [gui
 
 Track a download, check your share ratio or add a magnet link without leaving the current page. Transmitter+ connects directly to Transmission on your computer or NAS.
 
-**0.4.0 · Unsigned test build · Desktop Firefox 140 or newer**
+**0.4.1 · Unsigned test build · Desktop Firefox 140 or newer**
 
 [![Transmitter+ in dark mode with five-minute speed graphs, Ubuntu downloading and Debian seeding](docs/images/en-1-overview.png)](docs/images/en-1-overview.png)
 

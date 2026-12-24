@@ -3,7 +3,7 @@ const read=file=>fs.readFileSync('extension/'+file,'utf8')
 const url='https://nas.example/transmission/rpc',hash='a'.repeat(40)
 let opened=0
 const calls=[],events={},els={},prefs={}
-const el=id=>els[id]??={setAttribute(){},focus(){},value:'',selectedIndex:0,classList:{toggle(key,on){this[key]=on}},add(){},replaceChildren(){},insertAdjacentHTML(){}}
+const el=id=>els[id]??={querySelector(){return null},setAttribute(){},focus(){},value:'',selectedIndex:0,classList:{toggle(key,on){this[key]=on}},add(){},replaceChildren(){},insertAdjacentHTML(){}}
 const env={URL,AbortController,setTimeout,clearTimeout,setInterval(){},Option:function(){},window:{innerWidth:780,innerHeight:560,addEventListener(){}},
  document:{getElementById:el,querySelector:el,documentElement:{},body:{...el('body'),querySelectorAll:()=>[]},addEventListener:(k,f)=>events[k]=f},
  browser:{runtime:{openOptionsPage(){opened++}},storage:{local:{get:async()=>({url,...prefs}),set:async v=>Object.assign(prefs,v)}},extension:{getBackgroundPage:()=>({getRates:()=>[{time:Date.now()-60000,dl:0,ul:0},{time:Date.now(),dl:6.1,ul:0.2}],badge:async()=>1,trackerWarnings:async()=>({})})}},
@@ -26,6 +26,24 @@ const tick=()=>new Promise(r=>setImmediate(r))
 ;(async()=>{
  await tick()
  const markup=read('popup.html')
+ assert.equal(markup.match(/class="choiceMenu"/g).length,3)
+ el('labels').onclick()
+ assert.equal(el('labelsMenu').hidden,false)
+ assert.match(el('labelsMenu').innerHTML,/&lt;unsafe&gt;/)
+ el('hosts').onclick()
+ assert.equal(el('labelsMenu').hidden,true)
+ assert.match(el('hostsMenu').innerHTML,/backup.example/)
+ el('hostsMenu').onclick({target:{dataset:{choice:'1'}}})
+ assert.equal(el('hosts').value,'backup.example')
+ assert.equal(el('hostsText').textContent,'backup.example')
+ assert.equal(el('hostsMenu').hidden,true)
+ assert.equal(prefs['filters:'+url].hosts,'backup.example')
+ el('hosts').onclick()
+ assert.match(el('hostsMenu').innerHTML,/aria-pressed="true">backup.example/)
+ el('hostsPicker').onkeydown({key:'Escape',preventDefault(){}})
+ assert.equal(el('hostsMenu').hidden,true)
+ el('clearFilters').onclick()
+ assert.equal(el('hostsText').textContent,'Tous les trackers')
  assert.equal(markup.match(/id="options"/g)?.length,1)
  assert.match(markup,/<header>[^]*id="theme"[^]*id="options"[^>]*aria-label="Réglages">\s*<svg[^]*?<\/svg>\s*<\/button><\/header>/)
  assert(!markup.split('<footer>')[1].includes('id="options"'))

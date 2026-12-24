@@ -19,18 +19,65 @@ $('transmission').onclick=()=>{
 function escapeHTML(s){
  return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 }
+const filterIds=['labels','hosts']
 const choiceCache=new Map()
+let openFilter=null
 function choices(id,values){
- const options=[...new Set(values)].sort()
- const previous=choiceCache.get(id)
- if(previous&&previous.length===options.length&&options.every((value,i)=>value===previous[i]))return
+ const options=['',...new Set(values.filter(Boolean))].sort()
  choiceCache.set(id,options)
- const el=$(id),last=el.value
- el.length=1
- for(const val of options)el.add(new Option(val,val))
- el.value=last
- if(el.selectedIndex<0)el.selectedIndex=0
+ if(!options.includes($(id).value))$(id).value=''
 }
+function closeFilter(restore=false){
+ if(!openFilter)return
+ const id=openFilter
+ openFilter=null
+ $(id+'Menu').hidden=true
+ $(id).setAttribute('aria-expanded','false')
+ if(restore)$(id).focus()
+}
+function filterCaption(id,value){
+ return value||tr(id==='labels'?'Tous les labels':'Tous les trackers')
+}
+function showFilter(id,focus=false){
+ const options=choiceCache.get(id)||['']
+ closeFilter()
+ menu(false)
+ hideTrackers()
+ cancelRemoval()
+ openFilter=id
+ const box=$(id+'Menu'),button=$(id)
+ box.innerHTML=options.map((value,i)=>'<button type="button" data-choice="'+i+'" aria-pressed="'+(value===button.value)+'">'+escapeHTML(filterCaption(id,value))+'</button>').join('')
+ button.setAttribute('aria-expanded','true')
+ box.hidden=false
+ box.scrollTop=0
+ const selected=box.querySelector('[aria-pressed=true]')
+ if(selected)selected.scrollIntoView({block:'nearest'})
+ if(focus)selected?.focus()
+}
+for(const id of filterIds){
+ const picker=$(id+'Picker'),box=$(id+'Menu'),button=$(id)
+ button.onclick=()=>openFilter===id?closeFilter():showFilter(id)
+ box.onclick=e=>{
+  const index=e.target.dataset.choice
+  if(index===undefined||openFilter!==id)return
+  button.value=choiceCache.get(id)?.[Number(index)]||''
+  closeFilter(true)
+  refresh()
+ }
+ picker.onfocusout=e=>{if(openFilter===id&&e.relatedTarget&&!picker.contains(e.relatedTarget))closeFilter()}
+ picker.onkeydown=e=>{
+  if(e.key==='Escape'&&openFilter===id){e.preventDefault();closeFilter(true);return}
+  if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return
+  e.preventDefault()
+  if(openFilter!==id)return showFilter(id,true)
+  const items=Array.from(box.children)
+  let index=items.indexOf(e.target)
+  if(index<0)index=items.findIndex(b=>b.getAttribute('aria-pressed')==='true')
+  const next=e.key==='Home'?0:e.key==='End'?items.length-1:(index+(e.key==='ArrowDown'?1:-1)+items.length)%items.length
+  items[next]?.focus()
+ }
+}
+window.addEventListener('blur',()=>closeFilter())
 const tip=$('trackerTip')
 let anchor=null,pinned=false,hideTimer
 function hideTrackers(){
@@ -83,6 +130,7 @@ $('list').onscroll=()=>{hideTrackers();if(connected)drawWindow()}
 window.addEventListener('blur',hideTrackers)
 window.addEventListener('resize',()=>{if(connected){hideTrackers();cancelRemoval();drawWindow(true)}})
 function notice(msg){
+ closeFilter()
  hideTrackers()
  connected=false
  retryAfter=Date.now()+Math.min(60000,10000*2**Math.min(failures++,3))
@@ -106,6 +154,7 @@ function removalNote(confirming=false){
 }
 async function load(method,t,deleteFiles=false){
  if(busy||pending||!cfg.url)return
+ closeFilter()
  busy=true
  $('reload').disabled=true
  $('list').inert=true
@@ -125,6 +174,7 @@ async function load(method,t,deleteFiles=false){
   const entries=prefs[colorKey]||[]
   colors=assignColors(rows.flatMap(t=>t.tags),entries)
   if(colors.size!==entries.length)await browser.storage.local.set({[colorKey]:[...colors]})
+  closeFilter()
   rows.forEach((row,i)=>{row.position=i})
   data=rows
   active=count
@@ -140,10 +190,7 @@ async function load(method,t,deleteFiles=false){
     tab=[0,1,2,3].includes(filters.tab)?filters.tab:0
     order=[0,1,2,3].includes(filters.order)?filters.order:0
     reversed=filters.reversed===true
-    for(const id of ['labels','hosts']){
-     $(id).value=filters[id]
-     if($(id).selectedIndex<0)$(id).selectedIndex=0
-    }
+    for(const id of filterIds)$(id).value=choiceCache.get(id).includes(filters[id])?filters[id]:''
    }
   }
   render()
@@ -158,7 +205,7 @@ browser.storage.local.get(['url','webUrl','flood','light','username','loginId','
  if(!cfg.url)return notice(tr("Configure ton serveur Transmission pour commencer."))
  $('list').textContent=tr("Connexion…")
  load()
- setInterval(()=>{if(!document.hidden&&!anchor&&Date.now()>=retryAfter&&$('orderMenu').hidden)load()},10000)
+ setInterval(()=>{if(!document.hidden&&!anchor&&!openFilter&&Date.now()>=retryAfter&&$('orderMenu').hidden)load()},10000)
 })
 const globe=icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20')
 const formats=[1,2].map(n=>new Intl.NumberFormat(currentLocale,{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:false}))
@@ -207,6 +254,7 @@ function drawSort(){
  $('orderMenu').innerHTML=captions.map((pair,i)=>'<button type="button" data-sort="'+i+'" aria-pressed="'+(i===order)+'">'+pair[Number(i===order&&reversed)]+'</button>').join('')
 }
 function menu(open){
+ if(open)closeFilter()
  $('pickOrder').setAttribute('aria-expanded',String(open))
  $('orderMenu').hidden=!open
 }
@@ -223,7 +271,7 @@ $('orderMenu').onclick=e=>{
  chooseSort(Number(e.target.dataset.sort))
  $('pickOrder').focus()
 }
-document.addEventListener('pointerdown',e=>{if(!$('order').contains(e.target))menu(false)})
+document.addEventListener('pointerdown',e=>{if(openFilter&&!$(openFilter+'Picker').contains(e.target))closeFilter();if(!$('order').contains(e.target))menu(false)})
 $('order').onfocusout=e=>{if(!$('order').contains(e.relatedTarget))menu(false)}
 $('order').onkeydown=e=>{if(e.key==='Escape'){menu(false);$('pickOrder').focus()}}
 function sortRows(rows){
@@ -241,6 +289,11 @@ function sortRows(rows){
  })
 }
 function highlightFilters(){
+ for(const id of filterIds){
+  const caption=filterCaption(id,$(id).value)
+  $(id+'Text').textContent=caption
+  $(id).title=caption
+ }
  const fields={query:!!$('query').value.trim(),labels:!!$('labels').value,hosts:!!$('hosts').value,order:order!==0||reversed}
  for(const [id,active] of Object.entries(fields))$(id).classList.toggle('filtered',active)
  $('clearFilters').disabled=tab===0&&!Object.values(fields).some(Boolean)
@@ -324,6 +377,7 @@ $('tabs').onclick=e=>{if(e.target.dataset.tab!==undefined){tab=Number(e.target.d
 $('filters').oninput=refresh
 $('filters').onsubmit=e=>e.preventDefault()
 $('clearFilters').onclick=()=>{
+ closeFilter()
  menu(false)
  for(const id of ['query','labels','hosts'])$(id).value=''
  tab=0
