@@ -4,7 +4,7 @@ const url='https://nas.example/transmission/rpc',link='https://example.org/demo.
 const env={URL,crypto,browser:{runtime:{getURL:x=>x},storage:{local:{get:async()=>({url,askFolder})}},
  contextMenus:{create(){},onClicked:{addListener:fn=>click=fn}},
  windows:{onRemoved:{addListener(){}},create:async x=>{dialogs.push(x);return {id:1}}}},
- badge(){},rpc:async(u,m,args)=>{assert.equal(u,url);if(m==='torrent-add'){adds.push(args);return {'torrent-added':{}}}
+ showAddFeedback(duplicate){assert.equal(duplicate,false)},rpc:async(u,m,args)=>{assert.equal(u,url);if(m==='torrent-add'){adds.push(args);return {'torrent-added':{}}}
  if(m==='session-get')return {'download-dir':'/default'}
  return {torrents:[{downloadDir:'/movies'},{downloadDir:'/movies'}]}}}
 vm.createContext(env)

@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Transmitter+",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Suivi de Transmission depuis Firefox. Version de test.",
   "icons": {
     "48": "icon.svg"

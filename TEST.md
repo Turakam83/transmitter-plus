@@ -1,4 +1,4 @@
-# Transmitter+ 0.2.3
+# Transmitter+ 0.2.4
 
 Version de développement pour Firefox, non signée. Le prototype dans prototype/ reste indépendant.
 
@@ -22,3 +22,7 @@ Activés par défaut. Exécuter `node tests/warnings.cjs`. Vérifier le survol e
 ### Tri et filtres
 
 Cliquer sur le libellé pour inverser le tri, ou sur le chevron pour changer de critère. Sélectionner à nouveau le critère actif inverse également le tri. Vérifier la restauration après réouverture et le retour à « Plus récents » après réinitialisation de la recherche, des deux filtres et de l’onglet.
+
+### Retour visuel après ajout
+
+Exécuter `node tests/feedback.cjs`. Après confirmation par Transmission, vérifier la coche verte pendant trois secondes puis le retour du compteur. Un doublon affiche « Déjà » en bleu. Vérifier également deux ajouts rapprochés et la validation du dossier.

@@ -15,9 +15,12 @@ async function sendTorrent(req,folder){
  const cfg=await browser.storage.local.get(['url','loginId'])
  if(cfg.url!==req.url||cfg.loginId!==req.loginId)throw Error('Configuration modifiée. Recommence depuis le lien.')
  const result=await rpc(req.url,'torrent-add',addArgs(req.link,folder))
- if(result['torrent-duplicate'])return 'Ce torrent est déjà présent.'
+ if(result['torrent-duplicate']){
+  showAddFeedback(true)
+  return 'Ce torrent est déjà présent.'
+ }
  if(!result['torrent-added'])throw Error('Ajout non confirmé.')
- badge()
+ showAddFeedback(false)
  return 'Torrent ajouté.'
 }
 async function folderChoices(req){
@@ -43,7 +46,6 @@ browser.contextMenus.onClicked.addListener(async info=>{
  try{
   addArgs(req.link)
   if(askFolder)return addWindow(req)
-  const msg=await sendTorrent(req,'')
-  if(msg!=='Torrent ajouté.')return addWindow({message:msg})
+  await sendTorrent(req,'')
  }catch(err){return addWindow({message:'Ajout impossible. '+err.message})}
 })
