@@ -5,7 +5,7 @@ const calls=[],events={},els={},prefs={}
 const el=id=>els[id]??={value:'',selectedIndex:0,classList:{toggle(key,on){this[key]=on}},add(){},replaceChildren(){},insertAdjacentHTML(){}}
 const env={URL,AbortController,setTimeout,clearTimeout,setInterval(){},Option:function(){},window:{innerWidth:780,innerHeight:560,addEventListener(){}},
  document:{getElementById:el,querySelector:el,body:el('body'),addEventListener:(k,f)=>events[k]=f},
- browser:{runtime:{},storage:{local:{get:async()=>({url,...prefs}),set:async v=>Object.assign(prefs,v)}},extension:{getBackgroundPage:()=>({badge:async()=>1})}},
+ browser:{runtime:{},storage:{local:{get:async()=>({url,...prefs}),set:async v=>Object.assign(prefs,v)}},extension:{getBackgroundPage:()=>({badge:async()=>1,trackerWarnings:async()=>({})})}},
  async fetch(target,opts){
   assert.equal(target,url)
   const msg=JSON.parse(opts.body)
@@ -61,6 +61,12 @@ const tick=()=>new Promise(r=>setImmediate(r))
  const full={dataset:{full:''},scrollWidth:350,clientWidth:100,textContent:'Long <title>',closest(){return this},contains(){return false},setAttribute(){},getBoundingClientRect:tr.getBoundingClientRect}
  el('list').onmouseover({target:full,relatedTarget:null})
  assert.equal(tip.innerHTML,'Long &lt;title&gt;')
+ events.keydown({key:'Escape'})
+ vm.runInContext("data[0].warning={level:'red',message:'Refus'};render()",env)
+ assert(el('list').innerHTML.includes('class="warning red"'))
+ const mark={...tr,dataset:{warning:'0'}}
+ el('list').onmouseover({target:mark,relatedTarget:null})
+ assert.equal(tip.innerHTML,'Refus')
  events.keydown({key:'Escape'})
  const btn={dataset:{id:'0'},classList:{add(){},remove(){},contains:()=>true},setAttribute(){},contains(x){return x===this},closest(){return this}}
  function click(){events.click({target:btn});el('list').onclick({target:btn})}

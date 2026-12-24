@@ -37,16 +37,17 @@ function hideTrackers(){
 }
 function showTrackers(el,lock=false){
  const hosts=data[Number(el.dataset.tracker)]?.hosts
+ const warning=data[Number(el.dataset.warning)]?.warning
  const title=el.dataset.full!==undefined
  if(title&&el.scrollWidth<=el.clientWidth)return
- if(!title&&(!hosts||hosts.length<2))return
+ if(!warning&&!title&&(!hosts||hosts.length<2))return
  if(anchor===el&&pinned&&lock)return hideTrackers()
  if(pinned&&!lock)return
  hideTrackers()
  anchor=el
  pinned=lock
  el.setAttribute('aria-expanded','true')
- tip.innerHTML=title?escapeHTML(el.textContent):'<b>'+hosts.length+' domaines de trackers'+'</b>'+hosts.map(escapeHTML).join('<br>')
+ tip.innerHTML=warning?escapeHTML(warning.message):title?escapeHTML(el.textContent):'<b>'+hosts.length+' domaines de trackers'+'</b>'+hosts.map(escapeHTML).join('<br>')
  tip.hidden=false
  tip.scrollTop=0
  const r=el.getBoundingClientRect()
@@ -61,14 +62,14 @@ function scheduleHide(){
 tip.onmouseenter=()=>clearTimeout(hideTimer)
 tip.onmouseleave=scheduleHide
 $('list').onmouseover=e=>{
- const el=e.target.closest('[data-tracker],[data-full]')
+ const el=e.target.closest('[data-tracker],[data-full],[data-warning]')
  if(el&&!el.contains(e.relatedTarget))showTrackers(el)
 }
 $('list').onmouseout=e=>{
  if(anchor&&anchor.contains(e.target)&&!anchor.contains(e.relatedTarget))scheduleHide()
 }
 $('list').onkeydown=e=>{
- if(e.target.dataset.tracker!==undefined&&['Enter',' '].includes(e.key)){
+ if((e.target.dataset.tracker!==undefined||e.target.dataset.warning!==undefined)&&['Enter',' '].includes(e.key)){
   e.preventDefault()
   showTrackers(e.target,true)
  }
@@ -97,7 +98,7 @@ async function load(method,t){
    if(current.url!==cfg.url)throw Error('Serveur modifié. Rouvre la fenêtre.')
    await mutate(cfg.url,method,t.hash)
   }
-  const [rows,count]=await Promise.all([torrents(cfg.url),bg.badge()])
+  const [rows,count]=await Promise.all([torrents(cfg.url,bg),bg.badge()])
   const colorKey=prefKey(cfg.url,'colors'),filterKey=prefKey(cfg.url,'filters')
   const prefs=await browser.storage.local.get([colorKey,filterKey])
   const entries=prefs[colorKey]||[]
@@ -193,9 +194,10 @@ function render(){
  const st=status(t),color=['','down','up',''][st],action=t.paused?'Reprendre':'Mettre en pause'
  const rate=({1:'En attente',2:'Vérification',3:'En file',5:'En file'})[t.state] || (st===3?'En pause':st===1?'↓ '+fmt(t.dl)+' Mo/s':t.ul?'↑ '+fmt(t.ul)+' Mo/s':'En partage')
  const eta=t.eta
+ const warning=t.warning?'<span class="warning '+t.warning.level+'" tabindex="0" role="button" aria-expanded="false" aria-controls="trackerTip" aria-label="'+escapeHTML(t.warning.message)+'" data-warning="'+data.indexOf(t)+'">'+icon('M12 3 2 21h20L12 3ZM12 9v5m0 3v.2')+'</span>':''
  const chips=(t.tags.length?t.tags:['Sans label']).map(label=>'<span class="tag" style="'+chip(label,colors)+'">'+escapeHTML(label)+'</span>').join('')
  return `<article class="row"><div class="info"><div class="line"><span class="name" data-full>${name}</span><b class="${color}">${t.pct}%</b></div>
- <div class="meta"><div class="chips">${chips}</div><span class="tracker" ${t.hosts.length>1?'role="button" tabindex="0" aria-expanded="false" aria-controls="trackerTip" data-tracker="'+data.indexOf(t)+'"':''}>${globe}${host}</span><span>Ratio <b>${t.ratio===-2?"∞":t.ratio<0?"N/D":fmt(t.ratio,2)}</b></span><span class="size">${fmt(t.size)} Go</span></div>
+ <div class="meta"><div class="chips">${chips}</div><span class="tracker" ${t.hosts.length>1?'role="button" tabindex="0" aria-expanded="false" aria-controls="trackerTip" data-tracker="'+data.indexOf(t)+'"':''}>${globe}${host}</span>${warning}<span>Ratio <b>${t.ratio===-2?"∞":t.ratio<0?"N/D":fmt(t.ratio,2)}</b></span><span class="size">${fmt(t.size)} Go</span></div>
  <div class="track ${color}"><div style="width:${t.pct}%"></div></div></div>
  <div class="rate ${color}">${rate}<small>${st===1&&eta<0?'Estimation…':st===1?'Reste '+(eta>=60?Math.ceil(eta/60)+' min':eta+' s'):st===3?'Suspendu':t.ul?'En partage':'En attente'}</small></div>
  <div class="actions"><button class="square" data-id="${data.indexOf(t)}" title="${action}" aria-label="${action} ${name}">${icon(t.paused?'M6 4l13 8-13 8Z':'M8 5v14M16 5v14')}</button><button class="square remove" data-id="${data.indexOf(t)}" data-name="${name}" title="Retirer le torrent" aria-label="Retirer le torrent ${name}">${trash}</button></div></article>`
@@ -213,6 +215,8 @@ $('filters').oninput=refresh
 $('filters').onsubmit=e=>e.preventDefault()
 $('reset').onclick=()=>{$('filters').reset();tab=0;refresh()}
 $('list').onclick=e=>{
+ const marker=e.target.closest('[data-warning]')
+ if(marker&&marker.dataset.warning!==undefined)return showTrackers(marker,true)
  const tracker=e.target.closest('[data-tracker]')
  if(tracker&&tracker.dataset.tracker!==undefined)return showTrackers(tracker,true)
  const btn=e.target.closest('button')

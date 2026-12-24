@@ -1,4 +1,4 @@
-# Transmitter+ 0.2.0
+# Transmitter+ 0.2.1
 
 Version de développement pour Firefox, non signée. Le prototype dans prototype/ reste indépendant.
 
@@ -14,3 +14,7 @@ Version de développement pour Firefox, non signée. Le prototype dans prototype
 Cette version utilise le protocole RPC historique de Transmission avec prise en charge des labels. Le menu « Ajouter à Transmission » transmet le lien magnet ou l’URL directe du fichier torrent au serveur, sans les cookies du navigateur. Les sites nécessitant une session web peuvent donc refuser le téléchargement. La case de choix du dossier est désactivée par défaut. Utiliser un chemin visible par Transmission. Les couleurs, filtres et tris sont mémorisés localement par adresse du serveur, sans conserver le texte de recherche. Les adresses de serveur restent dans le stockage local de Firefox.
 
 Tests hors ligne avec Node.js 22 ou plus récent : `node tests/smoke.cjs` et `node tests/auth.cjs`, puis `node tests/features.cjs`. Aucun accès à un serveur réel pendant ces tests.
+
+### Avertissements de tracker
+
+Activés par défaut. Exécuter `node tests/warnings.cjs`. Vérifier le survol et le clic du triangle, puis désactiver la case dans les réglages. Les contrôles utilisent les statistiques de Transmission lors du rafraîchissement de la liste et toutes les 15 minutes en arrière-plan. Aucun contact direct avec les trackers. Les observations sont en mémoire et repartent à zéro après un redémarrage ou une interruption de plus de 30 minutes. Les refus explicites reconnus sur les trackers principaux sont signalés en rouge. L’orange nécessite trois heures de pannes réseau observées sur tous les trackers, avec des tentatives récentes.

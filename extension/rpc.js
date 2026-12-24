@@ -62,10 +62,13 @@ function normalize(t){
  return {hash:t.hashString,name:t.name,tags:t.labels||[],hosts,ratio:t.uploadRatio,size:t.totalSize/1e9,
   state:t.status,paused:t.status===0,pct:Math.floor(t.percentDone*100),dl:t.rateDownload/1e6,ul:t.rateUpload/1e6,eta:t.eta}
 }
-async function torrents(url){
+async function torrents(url,monitor){
  const fields=['hashString','name','labels','trackers','uploadRatio','totalSize','status','percentDone','rateDownload','rateUpload','addedDate','eta']
+ const enabled=monitor&&(await browser.storage.local.get('trackerWarningsEnabled')).trackerWarningsEnabled!==false
+ if(enabled)fields.push('trackerStats')
  const result=await rpc(url,'torrent-get',{fields})
- return result.torrents.sort((a,b)=>b.addedDate-a.addedDate).map(normalize)
+ const warnings=enabled?await monitor.trackerWarnings(url,result.torrents):{}
+ return result.torrents.sort((a,b)=>b.addedDate-a.addedDate).map(t=>({...normalize(t),warning:warnings[t.hashString]}))
 }
 function webAddress(cfg){
  // Keep the address saved by version 0.1.0 until the next settings change.

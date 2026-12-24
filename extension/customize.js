@@ -46,3 +46,19 @@ async function showColors(){
 }
 browser.storage.onChanged.addListener(changes=>{if(changes.loginId)showColors()})
 showColors()
+
+const warningSwitch=field('warnings')
+browser.storage.local.get('trackerWarningsEnabled').then(p=>{
+ warningSwitch.checked=p.trackerWarningsEnabled!==false
+ warningSwitch.disabled=false
+})
+warningSwitch.onchange=async()=>{
+ warningSwitch.disabled=true
+ try{
+  await browser.storage.local.set({trackerWarningsEnabled:warningSwitch.checked})
+  field('warnStatus').textContent=warningSwitch.checked?'Avertissements activés.':'Avertissements désactivés.'
+ }catch{
+  warningSwitch.checked=!warningSwitch.checked
+  field('warnStatus').textContent='Enregistrement impossible.'
+ }finally{warningSwitch.disabled=false}
+}

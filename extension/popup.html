@@ -67,6 +67,11 @@ body{width:780px;min-height:0}main{border-radius:0;width:100%}.tag{max-width:145
 #reset{flex:none;color:var(--mint)}
 #reset:disabled{color:var(--soft);cursor:default;border-color:var(--line)}
 nav .active[data-tab]:not([data-tab="0"]){border-radius:7px 7px 0 0;padding-inline:8px}
+
+.meta .warning{display:inline-flex;align-items:center;justify-content:center;cursor:help;margin-left:-8px;width:19px;height:20px;flex-shrink:0}
+.warning.red{color:light-dark(#b91832,#ff7784)}
+.warning.orange{color:light-dark(#a04700,#ffb04e)}
+.warning svg{width:16px;height:16px}
 </style>
 <main>
 <header><div class="brand"><div class="logo"><span id="badge" title="Torrents actifs">…</span></div><span>Transmitter<em>+</em></span></div><button id="transmission">Transmission</button><button id="reload" class="square" title="Actualiser" aria-label="Actualiser"></button><button id="theme" class="square" title="Changer de thème" aria-label="Changer de thème"></button></header>
