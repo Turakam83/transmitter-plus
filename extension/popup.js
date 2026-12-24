@@ -1,14 +1,23 @@
 
 const $=id=>document.getElementById(id)
-const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
+// Text arguments to append() become text nodes, including all server data.
+function element(tag,attrs={},...children){
+ const el=['svg','path','circle','title'].includes(tag)
+  ?document.createElementNS('http://www.w3.org/2000/svg',tag)
+  :document.createElement(tag)
+ for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value))
+ el.append(...children.filter(c=>c!==null))
+ return el
+}
+const icon=d=>element('svg',{'aria-hidden':true,viewBox:'0 0 24 24'},element('path',{d}))
 const arrows='M7 4v16m-5-5 5 5 5-5M17 20V4m-5 5 5-5 5 5'
-document.querySelector('.logo').insertAdjacentHTML('afterbegin',icon(arrows))
-$('theme').innerHTML=icon('M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1')
+document.querySelector('.logo').prepend(icon(arrows))
+$('theme').append(icon('M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1'))
 $('theme').onclick=()=>document.body.classList.toggle('light')
-$('transmission').innerHTML+=icon('M14 4h6v6m0-6L10 14M9 5H4v15h15v-5')
+$('transmission').append(icon('M14 4h6v6m0-6L10 14M9 5H4v15h15v-5'))
 let data=[],cfg={},active='…',busy=false,connected=false
 let colors=new Map(),restored=false,retryAfter=0,failures=0
-$('reload').innerHTML=icon('M20 11a8 8 0 1 0-2 7M20 4v7h-7')
+$('reload').append(icon('M20 11a8 8 0 1 0-2 7M20 4v7h-7'))
 $('reload').onclick=()=>{hideTrackers();cancelRemoval();load()}
 const bg=browser.extension.getBackgroundPage()
 $('options').onclick=()=>browser.runtime.openOptionsPage()
@@ -16,9 +25,7 @@ $('transmission').onclick=()=>{
  const url=webAddress(cfg)
  return url?browser.tabs.create({url}):browser.runtime.openOptionsPage()
 }
-function escapeHTML(s){
- return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
-}
+
 const filterIds=['labels','hosts']
 const choiceCache=new Map()
 let openFilter=null
@@ -46,7 +53,7 @@ function showFilter(id,focus=false){
  cancelRemoval()
  openFilter=id
  const box=$(id+'Menu'),button=$(id)
- box.innerHTML=options.map((value,i)=>'<button type="button" data-choice="'+i+'" aria-pressed="'+(value===button.value)+'">'+escapeHTML(filterCaption(id,value))+'</button>').join('')
+ box.replaceChildren(...options.map((value,i)=>element('button',{type:'button','data-choice':i,'aria-pressed':value===button.value},filterCaption(id,value))))
  button.setAttribute('aria-expanded','true')
  box.hidden=false
  box.scrollTop=0
@@ -99,7 +106,8 @@ function showTrackers(el,lock=false){
  anchor=el
  pinned=lock
  el.setAttribute('aria-expanded','true')
- tip.innerHTML=warning?escapeHTML(warning.message):title?escapeHTML(el.textContent):'<b>'+hosts.length+' '+tr("domaines de trackers")+'</b>'+hosts.map(escapeHTML).join('<br>')
+ if(warning||title)tip.replaceChildren(warning?warning.message:el.textContent)
+ else tip.replaceChildren(element('b',{},hosts.length+' '+tr("domaines de trackers")),...hosts.flatMap((host,i)=>i?[element('br'),host]:[host]))
  tip.hidden=false
  tip.scrollTop=0
  const r=el.getBoundingClientRect()
@@ -135,7 +143,7 @@ function notice(msg){
  connected=false
  retryAfter=Date.now()+Math.min(60000,10000*2**Math.min(failures++,3))
  cancelRemoval()
- $('list').innerHTML='<div id="empty">'+escapeHTML(msg)+'<button id="configure">'+tr("Ouvrir les réglages")+'</button></div>'
+ $('list').replaceChildren(element('div',{id:'empty'},msg,element('button',{id:'configure'},tr("Ouvrir les réglages"))))
  $('configure').onclick=$('options').onclick
  $('count').textContent=tr("Hors connexion")
  $('stats').replaceChildren()
@@ -207,19 +215,19 @@ browser.storage.local.get(['url','webUrl','flood','light','username','loginId','
  load()
  setInterval(()=>{if(!document.hidden&&!anchor&&!openFilter&&Date.now()>=retryAfter&&$('orderMenu').hidden)load()},10000)
 })
-const globe=icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20')
+const globe=()=>icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20')
 const formats=[1,2].map(n=>new Intl.NumberFormat(currentLocale,{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:false}))
 const fmt=(x,n=1)=>formats[n-1].format(x)
 const names=new Intl.Collator(currentLocale,{numeric:true,sensitivity:'base'})
 const status=t=>t.paused?3:t.state>=5?2:1
-const trash=icon('M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7')
+const trash=()=>icon('M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7')
 let pending=null
 function cancelRemoval(){
  if(!pending)return
  const {button,timer}=pending
  clearTimeout(timer)
  button.classList.remove('confirm')
- button.innerHTML=trash
+ button.replaceChildren(trash())
  button.title=removeLabel()
  removalNote()
  button.setAttribute('aria-label',button.title+' '+button.dataset.name)
@@ -251,7 +259,7 @@ const captions=[[tr("Plus récents ↓"),tr("Plus anciens ↑")],[tr("Ratio déc
 function drawSort(){
  $('reverseOrder').textContent=captions[order][Number(reversed)]
  $('reverseOrder').setAttribute('aria-label',captions[order][Number(reversed)]+', '+tr("Inverser le tri"))
- $('orderMenu').innerHTML=captions.map((pair,i)=>'<button type="button" data-sort="'+i+'" aria-pressed="'+(i===order)+'">'+pair[Number(i===order&&reversed)]+'</button>').join('')
+ $('orderMenu').replaceChildren(...captions.map((pair,i)=>element('button',{type:'button','data-sort':i,'aria-pressed':i===order},pair[Number(i===order&&reversed)])))
 }
 function menu(open){
  if(open)closeFilter()
@@ -313,9 +321,10 @@ function rateGraph(points,key,now){
   previous=p.time
  }
  const title=tr("5 dernières minutes")
- return '<svg class="spark" role="img" aria-label="'+title+'" viewBox="0 0 77 33"><title>'+title+'</title><path opacity=".2" d="M2 29H74"/>'+
- paths.map(s=>'<path fill="currentColor" opacity=".14" stroke="none" d="'+s.line+'L'+s.end+' 30H'+s.start+'Z"/><path d="'+s.line+'"/>').join('')+
- '<circle fill="currentColor" stroke="none" cx="'+x+'" cy="'+y+'" r="2.4"/></svg>'
+ return element('svg',{class:'spark',role:'img','aria-label':title,viewBox:'0 0 77 33'},
+  element('title',{},title),element('path',{opacity:'.2',d:'M2 29H74'}),
+  ...paths.flatMap(s=>[element('path',{fill:'currentColor',opacity:'.14',stroke:'none',d:s.line+'L'+s.end+' 30H'+s.start+'Z'}),element('path',{d:s.line})]),
+  element('circle',{fill:'currentColor',stroke:'none',cx:x,cy:y,r:2.4}))
 }
 function render(){
  removalNote()
@@ -330,8 +339,13 @@ function render(){
  const points=bg.getRates(cfg.url,now)
  const latest=points[points.length-1]
  const total=k=>fmt(latest&&now-latest.time<15000?latest[k]:data.reduce((s,t)=>s+(t.paused?0:t[k]),0))
- $('stats').innerHTML=[tr("Réception"),tr("Envoi"),tr("Téléchargement"),tr("En partage")].map((l,i)=>'<div class="stat '+(['down','up','',''][i])+'"><div><small>'+l+'</small><strong>'+([total('dl'),total('ul'),counts[1],counts[2]][i])+(i<2?' <span>'+tr("Mo/s")+'</span>':'')+'</strong></div>'+(i<2?rateGraph(points,i?'ul':'dl',now):'')+'</div>').join('')
- $('tabs').innerHTML=[tr("Tous"),tr("En cours"),tr("En partage"),tr("En pause")].map((s,i)=>'<button data-tab="'+i+'" aria-pressed="'+(tab===i)+'" class="'+(tab===i?'active':'')+'">'+s+' · '+counts[i]+'</button>').join('')
+ const totals=[total('dl'),total('ul'),counts[1],counts[2]]
+ $('stats').replaceChildren(...['Réception','Envoi','Téléchargement','En partage'].map((l,i)=>
+  element('div',{class:'stat '+['down','up','',''][i]},
+   element('div',{},element('small',{},tr(l)),element('strong',{},String(totals[i]),i<2?' ':null,i<2?element('span',{},tr('Mo/s')):null)),
+   i<2?rateGraph(points,i?'ul':'dl',now):null)))
+ $('tabs').replaceChildren(...['Tous','En cours','En partage','En pause'].map((label,i)=>
+  element('button',{'data-tab':i,'aria-pressed':tab===i,class:tab===i?'active':''},tr(label)+' · '+counts[i])))
  const q=$('query').value.toLowerCase().trim().replaceAll('.',' ')
  const label=$('labels').value,hostFilter=$('hosts').value
  const rows=data.filter(t=>(!tab||status(t)===tab)&&(!label||t.tags.includes(label))&&(!hostFilter||t.hosts.includes(hostFilter))&&(!q||[t.name,...t.tags,...t.hosts].join(' ').toLowerCase().replaceAll('.',' ').includes(q)))
@@ -350,21 +364,33 @@ function drawWindow(force=false){
  firstIndex=start
  if(!force){hideTrackers();cancelRemoval()}
  const end=Math.min(start+size,visibleRows.length)
- const spacer=n=>n?'<div aria-hidden="true" style="height:'+n*height+'px"></div>':''
+ const spacer=n=>element('div',{'aria-hidden':true,style:'height:'+n*height+'px'})
  const content=visibleRows.slice(start,end).map(t=>{
- const name=escapeHTML(t.name),host=escapeHTML(t.hosts[0]||tr("Aucun tracker"))+(t.hosts.length>1?' +'+(t.hosts.length-1):'')
+ const name=t.name,host=(t.hosts[0]||tr("Aucun tracker"))+(t.hosts.length>1?' +'+(t.hosts.length-1):'')
  const st=status(t),color=['','down','up',''][st],action=t.paused?tr("Reprendre"):tr("Mettre en pause")
  const rate=({1:tr("En attente"),2:tr("Vérification"),3:tr("En file"),5:tr("En file")})[t.state] || (st===3?tr("En pause"):st===1?'↓ '+fmt(t.dl)+' '+tr("Mo/s"):t.ul?'↑ '+fmt(t.ul)+' '+tr("Mo/s"):tr("En partage"))
  const eta=t.eta
- const warning=t.warning?'<span class="warning '+t.warning.level+'" tabindex="0" role="button" aria-expanded="false" aria-controls="trackerTip" aria-label="'+escapeHTML(t.warning.message)+'" data-warning="'+t.position+'">'+icon('M12 3 2 21h20L12 3ZM12 9v5m0 3v.2')+'</span>':''
- const chips=(t.tags.length?t.tags:[tr("Sans label")]).map(label=>'<span class="tag" style="'+chip(label,colors)+'">'+escapeHTML(label)+'</span>').join('')
- return `<article class="row"><div class="info"><div class="line"><span class="name" data-full>${name}</span><b class="${color}">${t.pct}%</b></div>
- <div class="meta"><div class="chips">${chips}</div><span class="tracker" ${t.hosts.length>1?'role="button" tabindex="0" aria-expanded="false" aria-controls="trackerTip" data-tracker="'+t.position+'"':''}>${globe}${host}</span>${warning}<span>${tr("Ratio")} <b>${t.ratio===-2?"∞":t.ratio<0?"?":fmt(t.ratio,2)}</b></span><span class="size">${fmt(t.size)} ${tr("Go")}</span></div>
- <div class="track ${color}"><div style="width:${t.pct}%"></div></div></div>
- <div class="rate ${color}">${rate}<small>${st===1&&eta<0?tr("Estimation…"):st===1?tr("Reste")+' '+(eta>=60?Math.ceil(eta/60)+' min':eta+' s'):st===3?tr("Suspendu"):t.ul?tr("En partage"):tr("En attente")}</small></div>
- <div class="actions"><button class="square" data-id="${t.position}" title="${action}" aria-label="${action} ${name}">${icon(t.paused?'M6 4l13 8-13 8Z':'M8 5v14M16 5v14')}</button><button class="square remove${removesFiles(cfg)?' destructive':''}" data-id="${t.position}" data-name="${name}" title="${removeLabel()}" aria-label="${removeLabel()} ${name}">${trash}</button></div></article>`
- }).join('')
- list.innerHTML=content?spacer(start)+content+spacer(visibleRows.length-end):'<div id="empty">'+tr("Aucun torrent ne correspond à ces critères.")+'</div>'
+ const tipAttrs={role:'button',tabindex:0,'aria-expanded':false,'aria-controls':'trackerTip'}
+ const warning=t.warning?element('span',{...tipAttrs,class:'warning '+t.warning.level,'aria-label':t.warning.message,'data-warning':t.position},icon('M12 3 2 21h20L12 3ZM12 9v5m0 3v.2')):null
+ const chips=(t.tags.length?t.tags:[tr('Sans label')]).map(label=>element('span',{class:'tag',style:chip(label,colors)},label))
+ const tracker=element('span',{class:'tracker',...(t.hosts.length>1?{...tipAttrs,'data-tracker':t.position}:{})},globe(),host)
+ const subtitle=st===1&&eta<0?tr('Estimation…'):st===1?tr('Reste')+' '+(eta>=60?Math.ceil(eta/60)+' min':eta+' s'):st===3?tr('Suspendu'):t.ul?tr('En partage'):tr('En attente')
+ const div=(cls,...children)=>element('div',{class:cls},...children)
+ const info=div('info',
+  div('line',element('span',{class:'name','data-full':''},name),element('b',{class:color},t.pct+'%')),
+  div('meta',div('chips',...chips),tracker,warning,
+   element('span',{},tr('Ratio')+' ',element('b',{},t.ratio===-2?'∞':t.ratio<0?'?':fmt(t.ratio,2))),
+   element('span',{class:'size'},fmt(t.size)+' '+tr('Go'))),
+  div('track '+color,element('div',{style:'width:'+t.pct+'%'})))
+ const actions=div('actions',
+  element('button',{class:'square','data-id':t.position,title:action,'aria-label':action+' '+name},icon(t.paused?'M6 4l13 8-13 8Z':'M8 5v14M16 5v14')),
+  element('button',{class:'square remove'+(removesFiles(cfg)?' destructive':''),'data-id':t.position,'data-name':name,title:removeLabel(),'aria-label':removeLabel()+' '+name},trash()))
+ return element('article',{class:'row'},info,div('rate '+color,rate,element('small',{},subtitle)),actions)
+ })
+ if(start)content.unshift(spacer(start))
+ if(end<visibleRows.length)content.push(spacer(visibleRows.length-end))
+ if(!content.length)content.push(element('div',{id:'empty'},tr("Aucun torrent ne correspond à ces critères.")))
+ list.replaceChildren(...content)
 }
 function refresh(e){
  $('list').scrollTop=0

@@ -1,11 +1,12 @@
+const dom=require('./dom.cjs')
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const read=file=>fs.readFileSync('extension/'+file,'utf8')
 const url='https://nas.example/transmission/rpc',hash='a'.repeat(40)
 let opened=0
 const calls=[],events={},els={},prefs={}
-const el=id=>els[id]??={querySelector(){return null},setAttribute(){},focus(){},value:'',selectedIndex:0,classList:{toggle(key,on){this[key]=on}},add(){},replaceChildren(){},insertAdjacentHTML(){}}
+const el=id=>els[id]??={querySelector(){return null},setAttribute(){},focus(){},value:'',selectedIndex:0,classList:{toggle(key,on){this[key]=on}},add(){},...dom.methods}
 const env={URL,AbortController,setTimeout,clearTimeout,setInterval(){},Option:function(){},window:{innerWidth:780,innerHeight:560,addEventListener(){}},
- document:{getElementById:el,querySelector:el,documentElement:{},body:{...el('body'),querySelectorAll:()=>[]},addEventListener:(k,f)=>events[k]=f},
+ document:{...dom.document,getElementById:el,querySelector:el,documentElement:{},body:{...el('body'),querySelectorAll:()=>[]},addEventListener:(k,f)=>events[k]=f},
  browser:{runtime:{openOptionsPage(){opened++}},storage:{local:{get:async()=>({url,...prefs}),set:async v=>Object.assign(prefs,v)}},extension:{getBackgroundPage:()=>({getRates:()=>[{time:Date.now()-60000,dl:0,ul:0},{time:Date.now(),dl:6.1,ul:0.2}],badge:async()=>1,trackerWarnings:async()=>({})})}},
  async fetch(target,opts){
   assert.equal(target,url)
@@ -100,7 +101,7 @@ const tick=()=>new Promise(r=>setImmediate(r))
  el('list').onmouseover({target:mark,relatedTarget:null})
  assert.equal(tip.innerHTML,'Refus')
  events.keydown({key:'Escape'})
- const btn={dataset:{id:'0'},classList:{add(){},remove(){},contains:()=>true},setAttribute(){},contains(x){return x===this},closest(){return this}}
+ const btn={...dom.methods,dataset:{id:'0'},classList:{add(){},remove(){},contains:()=>true},setAttribute(){},contains(x){return x===this},closest(){return this}}
  function click(){events.click({target:btn});el('list').onclick({target:btn})}
  click();assert.equal(btn.textContent,'?');events.keydown({key:'Escape'});click()
  assert.equal(calls.length,1)

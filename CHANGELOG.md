@@ -1,5 +1,11 @@
 # Historique / Changelog
 
+## 0.4.2
+
+La fenêtre principale construit les éléments de l’interface directement et affiche les données de Transmission sous forme de texte. Firefox pour ordinateur, version 140 ou ultérieure.
+
+The popup builds DOM elements directly and renders Transmission data as text. Desktop Firefox 140 or newer.
+
 ## 0.4.1 · Test
 
 Les menus des labels et des trackers reprennent le style du menu de tri. Les listes longues défilent et les touches fléchées permettent de naviguer. Échap ferme le menu sans changer le filtre.

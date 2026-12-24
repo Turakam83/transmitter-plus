@@ -1,11 +1,12 @@
+const dom=require('./dom.cjs')
 // Offline benchmark. Run with node --expose-gc tests/bench.cjs [extension directory].
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const read=name=>fs.readFileSync((process.argv[2]||'extension')+'/'+name+'.js','utf8')
-const els={},el=id=>els[id]??={selectedIndex:0,value:'',scrollTop:0,clientHeight:310,setAttribute(){},add(){},replaceChildren(){},classList:{toggle(){}},insertAdjacentHTML(){},querySelectorAll:()=>[]}
+const els={},el=id=>els[id]??={selectedIndex:0,value:'',scrollTop:0,clientHeight:310,setAttribute(){},add(){},replaceChildren(){},classList:{toggle(){}},insertAdjacentHTML(){},...dom.methods,querySelectorAll:()=>[]}
 let wire
 const url='https://demo.example/transmission/rpc'
 const bg={badge:async()=>95,getRates:()=>[],trackerWarnings:async()=>({}),rpc:async()=>JSON.parse(wire)}
-const ctx={URL,AbortController,setTimeout,clearTimeout,setInterval(){},Option:function(){},window:{addEventListener(){}},document:{body:el('body'),documentElement:{},getElementById:el,querySelector:el,addEventListener(){}},
+const ctx={URL,AbortController,setTimeout,clearTimeout,setInterval(){},Option:function(){},window:{addEventListener(){}},document:{...dom.document,body:el('body'),documentElement:{},getElementById:el,querySelector:el,addEventListener(){}},
  browser:{storage:{local:{get:async()=>({url}),set:async()=>{}}},i18n:{getUILanguage:()=>'fr'},extension:{getBackgroundPage:()=>bg},runtime:{}},
  fetch:async()=>({ok:true,json:async()=>({result:'success',arguments:JSON.parse(wire)})})}
 vm.createContext(ctx)
