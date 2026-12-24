@@ -1,7 +1,8 @@
 'use strict'
 const requests=new Map()
 function addArgs(link,folder){
- const u=new URL(link)
+ let u
+ try{u=new URL(link)}catch{throw Error(tr("Lien incompatible."))}
  if(!['http:','https:','magnet:'].includes(u.protocol)||u.username||u.password||
    (u.protocol==='magnet:'&&!u.searchParams.has('xt')))throw Error(tr("Lien incompatible."))
  const args={filename:link}
@@ -14,7 +15,7 @@ function addArgs(link,folder){
 async function sendTorrent(req,folder){
  const cfg=await browser.storage.local.get(['url','loginId'])
  if(cfg.url!==req.url||cfg.loginId!==req.loginId)throw Error(tr("Configuration modifiée. Recommence depuis le lien."))
- const result=await rpc(req.url,'torrent-add',addArgs(req.link,folder))
+ const result=await rpc(req.url,'torrent-add',addArgs(req.link,folder),true,undefined,req)
  if(result['torrent-duplicate']){
   showAddFeedback(true)
   return tr("Ce torrent est déjà présent.")
@@ -24,7 +25,7 @@ async function sendTorrent(req,folder){
  return 'Torrent ajouté.'
 }
 async function folderChoices(req){
- const [session,list]=await Promise.all([rpc(req.url,'session-get',{}),rpc(req.url,'torrent-get',{fields:['downloadDir']})])
+ const [session,list]=await Promise.all([rpc(req.url,'session-get',{fields:['download-dir']},true,undefined,req),rpc(req.url,'torrent-get',{fields:['downloadDir']},true,undefined,req)])
  return {base:session['download-dir'],dirs:[...new Set(list.torrents.map(t=>t.downloadDir).filter(Boolean))].sort()}
 }
 async function addWindow(request){

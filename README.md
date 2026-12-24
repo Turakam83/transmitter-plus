@@ -1,46 +1,34 @@
 # Transmitter+
 
-**Extension Firefox pour Transmission · Firefox extension for Transmission**
+**Firefox · Transmission · 0.4.0** | [English](#english) | [Installation](INSTALL.md) | [Confidentialité / Privacy](PRIVACY.md)
 
 ## Français
 
-**En conception.** Aucune version installable n’est encore disponible.
+Retrouvez vos torrents depuis la barre d’outils de Firefox, même si Transmission tourne sur un NAS. Transmitter+ se connecte directement au serveur RPC. Aucune interface web supplémentaire n’est nécessaire.
 
-L’objectif est de consulter ses torrents en un clic depuis la barre d’outils de Firefox. Le compteur indiquera le nombre de torrents actifs signalé par Transmission, même quand la fenêtre est fermée.
+**Version de test non signée.** Firefox pour ordinateur 140 ou plus récent. Chargez le manifeste temporairement dans [about:debugging](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/), puis ouvrez la roue dentée et choisissez **Tester et enregistrer**. [Guide détaillé](INSTALL.md)
 
-### Première version prévue
-
-- Afficher les étiquettes, le ratio de partage, la progression et les débits de chaque torrent.
-- Afficher le domaine du tracker principal et signaler les trackers supplémentaires, sans révéler les clés privées des URL d’annonce.
-- Rechercher un torrent et filtrer la liste par étiquette ou par tracker.
-- Ajouter des liens magnet et des fichiers torrent depuis le menu contextuel.
-- Ouvrir Transmission depuis un raccourci avec une adresse web personnalisable.
-
-La première étape sera une maquette interactive avec des données fictives. Les essais avec Transmission précéderont la soumission au catalogue Firefox.
-
-[Proposer une idée ou signaler un problème](https://github.com/Turakam83/transmitter-plus/issues). Merci de masquer les identifiants, les adresses privées et les liens d’annonce dans vos captures.
+- Le badge affiche le nombre de torrents actifs communiqué par Transmission. Les courbes indiquent les débits des cinq dernières minutes.
+- La liste affiche les labels colorés, le ratio, la progression et les domaines des trackers. Survolez un nom tronqué ou un domaine suivi de +1 pour voir la suite.
+- Recherchez, filtrez et inversez le tri en cliquant sur son libellé. Le bouton de réinitialisation efface aussi la recherche.
+- Ajoutez un lien magnet ou une URL de fichier torrent par clic droit. Le badge vert +1 confirme l’ajout. Le bleu +0 signale un doublon.
+- Mettez en pause, reprenez ou retirez un torrent. Deux clics sur la corbeille dans les cinq secondes sont nécessaires. **Les fichiers sont conservés par défaut.**
+- Choisissez le thème, les couleurs des labels et la langue. Le réglage automatique suit Firefox parmi le français, l’anglais, l’espagnol, l’allemand et l’italien, avec repli sur l’anglais.
 
 ## English
 
-**Design stage.** No installable release is available yet.
+Manage torrents on your Transmission server directly from the Firefox toolbar. No additional web interface is required.
 
-The goal is to check torrents in one click from the Firefox toolbar. The badge will show Transmission’s active torrent count even when the popup is closed.
+**Unsigned test build for desktop Firefox 140 or newer.** Load the manifest temporarily, open the settings gear and test your connection. [Setup instructions](INSTALL.md#english)
 
-### Planned first release
+- Check the active torrent count, five-minute speed graphs, progress, labels, share ratios and tracker domains. Hover over truncated names or multi-domain trackers for details.
+- Search, filter and click the current sort label to reverse it. Filters and sorting persist per server.
+- Right-click a magnet link or direct torrent URL. A green +1 confirms an addition. A blue +0 indicates a duplicate.
+- Pause, resume or remove torrents. Click the bin twice within five seconds to confirm. **Files are kept by default.**
+- Customize label colors and theme. Language follows Firefox by default, with French, English, Spanish, German and Italian available. Unsupported languages fall back to English.
 
-- Show labels, share ratio, progress and transfer speeds for each torrent.
-- Show the primary tracker domain and indicate additional trackers without exposing private announce URL keys.
-- Search torrents and filter by label or tracker.
-- Add magnet links and torrent files from the context menu.
-- Open Transmission using a shortcut with a configurable web address.
+## Project
 
-An interactive mockup using sample data will come first, followed by testing with Transmission and submission to Firefox Add-ons.
+[Changes](CHANGELOG.md) · [Audit](AUDIT.md) · [Test plan](TEST.md) · [Release process](RELEASES.md) · [MIT](LICENSE)
 
-[Suggest a feature or report an issue](https://github.com/Turakam83/transmitter-plus/issues). Please redact credentials, private addresses and announce URLs from screenshots.
-
-## Crédits / Credits
-
-Projet indépendant inspiré de [Transmitter](https://github.com/valpackett/transmitter) de Val Packett (Unlicense).  
-Independent project inspired by [Transmitter](https://github.com/valpackett/transmitter) by Val Packett (Unlicense).
-
-[Licence MIT / MIT License](LICENSE)
+The extension uses plain JavaScript with no build step. Only the contents of `extension/` belong in the Firefox package. Use synthetic data for reports and screenshots. Never include a private server address, password, magnet link or tracker URL.

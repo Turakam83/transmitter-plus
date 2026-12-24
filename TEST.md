@@ -1,4 +1,4 @@
-# Transmitter+ 0.3.0
+# Transmitter+ 0.4.0
 
 Version de développement pour Firefox, non signée. Le prototype dans prototype/ reste indépendant.
 
@@ -11,7 +11,7 @@ Version de développement pour Firefox, non signée. Le prototype dans prototype
 5. Vérifier qu’un domaine unique reste en texte simple. Survoler un domaine avec la mention +1 ou plus, puis cliquer pour garder la liste ouverte. La refermer avec Échap ou un second clic.
 6. Le chargement temporaire prend fin au redémarrage de Firefox.
 
-Cette version utilise le protocole RPC historique de Transmission avec prise en charge des labels. Le menu « Ajouter à Transmission » transmet le lien magnet ou l’URL directe du fichier torrent au serveur, sans les cookies du navigateur. Les sites nécessitant une session web peuvent donc refuser le téléchargement. La case de choix du dossier est désactivée par défaut. Utiliser un chemin visible par Transmission. Les couleurs, filtres et tris sont mémorisés localement par adresse du serveur, sans conserver le texte de recherche. Les adresses de serveur restent dans le stockage local de Firefox.
+Tester séparément un serveur historique avec labels et un serveur JSON-RPC 2.0. Le menu « Ajouter à Transmission » transmet le lien magnet ou l’URL directe du fichier torrent au serveur, sans les cookies du navigateur. Les sites nécessitant une session web peuvent donc refuser le téléchargement. La case de choix du dossier est désactivée par défaut. Utiliser un chemin visible par Transmission. Les couleurs, filtres et tris sont mémorisés localement par adresse du serveur, sans conserver le texte de recherche. Les adresses de serveur restent dans le stockage local de Firefox.
 
 Tests hors ligne avec Node.js 22 ou plus récent : `node tests/smoke.cjs` et `node tests/auth.cjs`, puis `node tests/features.cjs`. Aucun accès à un serveur réel pendant ces tests.
 
@@ -32,3 +32,7 @@ Le rappel rouge reste visible dans les réglages quand la suppression des fichie
 ### Réglages et débits
 
 Tester les cinq rubriques et les deux thèmes. La langue du navigateur est sélectionnée par défaut, avec l’anglais comme langue de repli. Essayer aussi une langue manuelle et rouvrir le menu contextuel. Les courbes couvrent les cinq dernières minutes et utilisent les relevés de session en mémoire. Aucun historique ne survit à la fermeture de Firefox. Exécuter également `node tests/settings.cjs`.
+
+### Vérifications 0.4.0
+
+Exécuter tous les fichiers tests/*.cjs avec Node.js 22 ou supérieur, avec l’option --expose-gc pour bench.cjs. Les scénarios sont simulés. Pour la validation visuelle, contrôler les cinq langues dans les deux thèmes, les noms longs, le bas de liste après inversion du tri, les infobulles et la navigation clavier. Tester la coupure du réseau et le retour du serveur. Contrôler le passage depuis un ancien profil temporaire. Ne jamais utiliser de données sensibles dans les captures.

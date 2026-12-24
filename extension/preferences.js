@@ -4,11 +4,12 @@ function assignColors(tags,entries=[]){
  const colors=new Map(entries.filter(([,v])=>/^#[0-9a-f]{6}$/i.test(v)))
  const preferred=t=>/sonarr/i.test(t)?0:/radarr/i.test(t)?1:/cross[-_ ]?seed/i.test(t)?2:12
  const ordered=[...new Set(tags)].sort((a,b)=>preferred(a)-preferred(b)||a.localeCompare(b))
+ const used=new Set([...colors.values()].map(v=>v.toLowerCase()))
  for(const tag of ordered){
   if(colors.has(tag))continue
-  const used=new Set([...colors.values()].map(v=>v.toLowerCase()))
   const match=palette[preferred(tag)]
   colors.set(tag,(match&&!used.has(match)?match:palette.find(v=>!used.has(v)))||palette[colors.size%palette.length])
+  used.add(colors.get(tag))
  }
  return colors
 }

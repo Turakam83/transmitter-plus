@@ -11,6 +11,7 @@ const env={URL,AbortController,setTimeout,clearTimeout,setInterval(){},Option:fu
   assert.equal(target,url)
   const msg=JSON.parse(opts.body)
   if(!opts.headers['X-Transmission-Session-Id'])return {status:409,headers:{get:()=> 'demo'}}
+  if(msg.jsonrpc)return {ok:true,json:async()=>({result:'method name not recognized'})}
   calls.push(msg)
   const torrent={name:'<test>',status:6,labels:['<unsafe>'],uploadRatio:1.9,rateUpload:50,rateDownload:0,totalSize:1e9,percentDone:1,hashString:hash,trackers:[{announce:'https://demo.example/private-key'},{announce:'udp://backup.example:123/hidden-token'},{announce:'https://demo.example/private-key'}]}
   return {ok:true,json:async()=>({result:'success',arguments:{torrents:[torrent]}})}
@@ -168,5 +169,14 @@ const tick=()=>new Promise(r=>setImmediate(r))
  el('reload').onclick()
  await tick()
  assert.equal(calls.length,prev+1)
+ vm.runInContext("data=Array.from({length:10000},(_,i)=>({...data[0],name:'item'+i,position:i}));order=0;reversed=true;render()",env)
+ el('list').scrollTop=799690
+ el('list').onscroll()
+ assert.equal(el('list').innerHTML.match(/<article/g).length,16)
+ assert.match(el('list').innerHTML,/data-id="0"/)
+ assert(!el('list').innerHTML.includes('data-id="9999"'))
+ el('list').scrollTop=0
+ el('list').onscroll()
+ assert.match(el('list').innerHTML,/data-id="9999"/)
  console.log('OK: session, list, escaping, tracker privacy, cancel, two clicks, keep files, target, pause/resume')
 })().catch(err=>{console.error(err);process.exitCode=1})

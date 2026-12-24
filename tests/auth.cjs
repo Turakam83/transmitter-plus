@@ -23,7 +23,7 @@ context.vault=async(action,r)=>{if(action==='get')return record;record=r}
  const auth={username,password,url}
  const result=await context.rpc(url,'session-stats',{},true,auth)
  assert.equal(result.activeTorrentCount,42)
- assert.equal(calls.length,2)
+ assert.equal(calls.length,3)
  await context.saveConnection(url,'',username,password,true)
  assert(!JSON.stringify(state).includes(password))
  assert.equal(record.key.extractable,false)

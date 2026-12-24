@@ -28,6 +28,7 @@ async function seal(cfg,password){
 async function getLogin(cfg){
  if(currentLogin&&currentLogin.loginId===cfg.loginId&&currentLogin.url===cfg.url&&currentLogin.username===cfg.username)return currentLogin
  try{
+  if(cfg.remember===false)throw Error()
   const {key,iv,bytes}=await vault('get')
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:scope(cfg)},key,bytes)
   return {...cfg,password:new TextDecoder().decode(plain)}

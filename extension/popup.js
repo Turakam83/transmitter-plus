@@ -7,7 +7,7 @@ $('theme').innerHTML=icon('M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12
 $('theme').onclick=()=>document.body.classList.toggle('light')
 $('transmission').innerHTML+=icon('M14 4h6v6m0-6L10 14M9 5H4v15h15v-5')
 let data=[],cfg={},active='…',busy=false,connected=false
-let colors=new Map(),restored=false
+let colors=new Map(),restored=false,retryAfter=0,failures=0
 $('reload').innerHTML=icon('M20 11a8 8 0 1 0-2 7M20 4v7h-7')
 $('reload').onclick=()=>{hideTrackers();cancelRemoval();load()}
 const bg=browser.extension.getBackgroundPage()
@@ -19,10 +19,15 @@ $('transmission').onclick=()=>{
 function escapeHTML(s){
  return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 }
+const choiceCache=new Map()
 function choices(id,values){
+ const options=[...new Set(values)].sort()
+ const previous=choiceCache.get(id)
+ if(previous&&previous.length===options.length&&options.every((value,i)=>value===previous[i]))return
+ choiceCache.set(id,options)
  const el=$(id),last=el.value
  el.length=1
- for(const val of [...new Set(values)].sort())el.add(new Option(val,val))
+ for(const val of options)el.add(new Option(val,val))
  el.value=last
  if(el.selectedIndex<0)el.selectedIndex=0
 }
@@ -74,11 +79,13 @@ $('list').onkeydown=e=>{
   showTrackers(e.target,true)
  }
 }
-$('list').onscroll=hideTrackers
+$('list').onscroll=()=>{hideTrackers();if(connected)drawWindow()}
 window.addEventListener('blur',hideTrackers)
+window.addEventListener('resize',()=>{if(connected){hideTrackers();cancelRemoval();drawWindow(true)}})
 function notice(msg){
  hideTrackers()
  connected=false
+ retryAfter=Date.now()+Math.min(60000,10000*2**Math.min(failures++,3))
  cancelRemoval()
  $('list').innerHTML='<div id="empty">'+escapeHTML(msg)+'<button id="configure">'+tr("Ouvrir les réglages")+'</button></div>'
  $('configure').onclick=$('options').onclick
@@ -105,12 +112,12 @@ async function load(method,t,deleteFiles=false){
  try{
   if(method){
    const current=await browser.storage.local.get(['url','username','loginId','fileRemoval'])
-   if(current.url!==cfg.url)throw Error(tr("Serveur modifié. Rouvre la fenêtre."))
-   if(method==='torrent-remove'&&(current.loginId!==cfg.loginId||current.username!==cfg.username||removesFiles(current)!==deleteFiles)){
+   if(current.url!==cfg.url||current.loginId!==cfg.loginId||current.username!==cfg.username)throw Error(tr("Serveur modifié. Rouvre la fenêtre."))
+   if(method==='torrent-remove'&&removesFiles(current)!==deleteFiles){
     $('removeNote').textContent=tr("Réglages modifiés. Rouvre Transmitter+.")
     return
    }
-   await mutate(cfg.url,method,t.hash,deleteFiles)
+   await mutate(cfg.url,method,t.hash,deleteFiles,cfg.loginId)
   }
   const [rows,count]=await Promise.all([torrents(cfg.url,bg),bg.badge()])
   const colorKey=prefKey(cfg.url,'colors'),filterKey=prefKey(cfg.url,'filters')
@@ -118,9 +125,12 @@ async function load(method,t,deleteFiles=false){
   const entries=prefs[colorKey]||[]
   colors=assignColors(rows.flatMap(t=>t.tags),entries)
   if(colors.size!==entries.length)await browser.storage.local.set({[colorKey]:[...colors]})
+  rows.forEach((row,i)=>{row.position=i})
   data=rows
   active=count
   connected=true
+  failures=0
+  retryAfter=0
   choices('labels',data.flatMap(t=>t.tags))
   choices('hosts',data.flatMap(t=>t.hosts))
   if(!restored){
@@ -148,10 +158,12 @@ browser.storage.local.get(['url','webUrl','flood','light','username','loginId','
  if(!cfg.url)return notice(tr("Configure ton serveur Transmission pour commencer."))
  $('list').textContent=tr("Connexion…")
  load()
- setInterval(()=>{if(connected&&!document.hidden&&!anchor)load()},10000)
+ setInterval(()=>{if(!document.hidden&&!anchor&&Date.now()>=retryAfter&&$('orderMenu').hidden)load()},10000)
 })
 const globe=icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20')
-const fmt=(x,n=1)=>x.toLocaleString(currentLocale,{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:false})
+const formats=[1,2].map(n=>new Intl.NumberFormat(currentLocale,{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:false}))
+const fmt=(x,n=1)=>formats[n-1].format(x)
+const names=new Intl.Collator(currentLocale,{numeric:true,sensitivity:'base'})
 const status=t=>t.paused?3:t.state>=5?2:1
 const trash=icon('M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7')
 let pending=null
@@ -225,7 +237,7 @@ function sortRows(rows){
    return sign*(ratio(b)-ratio(a))
   }
   if(order===2)return sign*(b.size-a.size)
-  return sign*a.name.localeCompare(b.name,currentLocale,{numeric:true,sensitivity:'base'})
+  return sign*names.compare(a.name,b.name)
  })
 }
 function highlightFilters(){
@@ -267,27 +279,43 @@ function render(){
  const total=k=>fmt(latest&&now-latest.time<15000?latest[k]:data.reduce((s,t)=>s+(t.paused?0:t[k]),0))
  $('stats').innerHTML=[tr("Réception"),tr("Envoi"),tr("Téléchargement"),tr("En partage")].map((l,i)=>'<div class="stat '+(['down','up','',''][i])+'"><div><small>'+l+'</small><strong>'+([total('dl'),total('ul'),counts[1],counts[2]][i])+(i<2?' <span>'+tr("Mo/s")+'</span>':'')+'</strong></div>'+(i<2?rateGraph(points,i?'ul':'dl',now):'')+'</div>').join('')
  $('tabs').innerHTML=[tr("Tous"),tr("En cours"),tr("En partage"),tr("En pause")].map((s,i)=>'<button data-tab="'+i+'" aria-pressed="'+(tab===i)+'" class="'+(tab===i?'active':'')+'">'+s+' · '+counts[i]+'</button>').join('')
- const q=$('query').value.toLowerCase().trim()
- const rows=data.filter(t=>(!tab||status(t)===tab)&&(!$('labels').value||t.tags.includes($('labels').value))&&(!$('hosts').value||t.hosts.includes($('hosts').value))&&[t.name,...t.tags,...t.hosts].join(' ').toLowerCase().replaceAll('.',' ').includes(q.replaceAll('.',' ')))
+ const q=$('query').value.toLowerCase().trim().replaceAll('.',' ')
+ const label=$('labels').value,hostFilter=$('hosts').value
+ const rows=data.filter(t=>(!tab||status(t)===tab)&&(!label||t.tags.includes(label))&&(!hostFilter||t.hosts.includes(hostFilter))&&(!q||[t.name,...t.tags,...t.hosts].join(' ').toLowerCase().replaceAll('.',' ').includes(q)))
  sortRows(rows)
  $('count').textContent=rows.length+' '+(currentLocale==='de'?'Torrent':'torrent')+(rows.length===1||currentLocale==='it'?'':'s')+' '+tr("sur")+' '+data.length
- $('list').innerHTML=rows.map((t,i)=>{
- const name=escapeHTML(t.name),tag=escapeHTML(t.tags.join(', ')||tr("Sans label")),host=escapeHTML(t.hosts[0]||tr("Aucun tracker"))+(t.hosts.length>1?' +'+(t.hosts.length-1):'')
+ visibleRows=rows
+ drawWindow(true)
+}
+let visibleRows=[],firstIndex=-1
+function drawWindow(force=false){
+ const list=$('list')
+ const height=window.innerWidth<=530?96:80
+ const size=Math.ceil((list.clientHeight||310)/height)+12
+ const start=Math.min(Math.max(0,visibleRows.length-size),Math.max(0,Math.floor((list.scrollTop||0)/height)-6))
+ if(!force&&start===firstIndex)return
+ firstIndex=start
+ if(!force){hideTrackers();cancelRemoval()}
+ const end=Math.min(start+size,visibleRows.length)
+ const spacer=n=>n?'<div aria-hidden="true" style="height:'+n*height+'px"></div>':''
+ const content=visibleRows.slice(start,end).map(t=>{
+ const name=escapeHTML(t.name),host=escapeHTML(t.hosts[0]||tr("Aucun tracker"))+(t.hosts.length>1?' +'+(t.hosts.length-1):'')
  const st=status(t),color=['','down','up',''][st],action=t.paused?tr("Reprendre"):tr("Mettre en pause")
  const rate=({1:tr("En attente"),2:tr("Vérification"),3:tr("En file"),5:tr("En file")})[t.state] || (st===3?tr("En pause"):st===1?'↓ '+fmt(t.dl)+' '+tr("Mo/s"):t.ul?'↑ '+fmt(t.ul)+' '+tr("Mo/s"):tr("En partage"))
  const eta=t.eta
- const warning=t.warning?'<span class="warning '+t.warning.level+'" tabindex="0" role="button" aria-expanded="false" aria-controls="trackerTip" aria-label="'+escapeHTML(t.warning.message)+'" data-warning="'+data.indexOf(t)+'">'+icon('M12 3 2 21h20L12 3ZM12 9v5m0 3v.2')+'</span>':''
+ const warning=t.warning?'<span class="warning '+t.warning.level+'" tabindex="0" role="button" aria-expanded="false" aria-controls="trackerTip" aria-label="'+escapeHTML(t.warning.message)+'" data-warning="'+t.position+'">'+icon('M12 3 2 21h20L12 3ZM12 9v5m0 3v.2')+'</span>':''
  const chips=(t.tags.length?t.tags:[tr("Sans label")]).map(label=>'<span class="tag" style="'+chip(label,colors)+'">'+escapeHTML(label)+'</span>').join('')
  return `<article class="row"><div class="info"><div class="line"><span class="name" data-full>${name}</span><b class="${color}">${t.pct}%</b></div>
- <div class="meta"><div class="chips">${chips}</div><span class="tracker" ${t.hosts.length>1?'role="button" tabindex="0" aria-expanded="false" aria-controls="trackerTip" data-tracker="'+data.indexOf(t)+'"':''}>${globe}${host}</span>${warning}<span>${tr("Ratio")} <b>${t.ratio===-2?"∞":t.ratio<0?"N/D":fmt(t.ratio,2)}</b></span><span class="size">${fmt(t.size)} ${tr("Go")}</span></div>
+ <div class="meta"><div class="chips">${chips}</div><span class="tracker" ${t.hosts.length>1?'role="button" tabindex="0" aria-expanded="false" aria-controls="trackerTip" data-tracker="'+t.position+'"':''}>${globe}${host}</span>${warning}<span>${tr("Ratio")} <b>${t.ratio===-2?"∞":t.ratio<0?"?":fmt(t.ratio,2)}</b></span><span class="size">${fmt(t.size)} ${tr("Go")}</span></div>
  <div class="track ${color}"><div style="width:${t.pct}%"></div></div></div>
  <div class="rate ${color}">${rate}<small>${st===1&&eta<0?tr("Estimation…"):st===1?tr("Reste")+' '+(eta>=60?Math.ceil(eta/60)+' min':eta+' s'):st===3?tr("Suspendu"):t.ul?tr("En partage"):tr("En attente")}</small></div>
- <div class="actions"><button class="square" data-id="${data.indexOf(t)}" title="${action}" aria-label="${action} ${name}">${icon(t.paused?'M6 4l13 8-13 8Z':'M8 5v14M16 5v14')}</button><button class="square remove${removesFiles(cfg)?' destructive':''}" data-id="${data.indexOf(t)}" data-name="${name}" title="${removeLabel()}" aria-label="${removeLabel()} ${name}">${trash}</button></div></article>`
- }).join('')||'<div id="empty">'+tr("Aucun torrent ne correspond à ces critères.")+'</div>'
+ <div class="actions"><button class="square" data-id="${t.position}" title="${action}" aria-label="${action} ${name}">${icon(t.paused?'M6 4l13 8-13 8Z':'M8 5v14M16 5v14')}</button><button class="square remove${removesFiles(cfg)?' destructive':''}" data-id="${t.position}" data-name="${name}" title="${removeLabel()}" aria-label="${removeLabel()} ${name}">${trash}</button></div></article>`
+ }).join('')
+ list.innerHTML=content?spacer(start)+content+spacer(visibleRows.length-end):'<div id="empty">'+tr("Aucun torrent ne correspond à ces critères.")+'</div>'
 }
 function refresh(e){
- render()
  $('list').scrollTop=0
+ render()
  if(cfg.url&&restored&&e?.target!==$('query')){
   browser.storage.local.set({[prefKey(cfg.url,'filters')]:{tab,order,reversed,labels:$('labels').value,hosts:$('hosts').value}})
  }
@@ -311,6 +339,7 @@ $('list').onclick=e=>{
  const btn=e.target.closest('button')
  if(!btn)return
  if(busy)return
+ if(btn.isConnected===false)return
  const t=data[Number(btn.dataset.id)]
  if(!t)return
  if(btn.classList.contains('remove'))return requestRemoval(btn,t)
